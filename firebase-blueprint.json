@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Validated project proposal or partnership inquiry submitted from the portfolio contact modal.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "description": "Server-issued tracking code (e.g. SD-1A2B3C4D)",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^SD-[A-F0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Sanitized sender name",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Sanitized sender email address",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "projectType": {
+          "type": "string",
+          "description": "Selected solution focus from allowlist",
+          "enum": [
+            "Site Corporativo & Institucional",
+            "Combo DNIT/SIFEN + Loja Transfronteriza",
+            "E-commerce com Pix, Cartão & Bancard",
+            "CRM WhatsApp · Identidade NUVIO",
+            "CRM WhatsApp · Marca Própria",
+            "Plataforma Web & Sistema Sob Medida",
+            "Aplicativo Móvel iOS & Android",
+            "Parcerias Contábeis SIFEN 2027",
+            "Network / Parceria"
+          ],
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "description": "Sanitized project brief or partnership proposal",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "locale": {
+          "type": "string",
+          "enum": ["pt", "en"],
+          "maxLength": 2
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed", "replied"],
+          "maxLength": 16
+        },
+        "emailDispatched": {
+          "type": "boolean",
+          "description": "Whether server email delivery succeeded at submission time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "name",
+        "email",
+        "projectType",
+        "message",
+        "locale",
+        "status",
+        "emailDispatched",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Allowlisted administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"]
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/Admin"
+      },
+      "description": "Server-provisioned administrator role markers."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "#/entities/Inquiry"
+      },
+      "description": "Submitted portfolio proposals and inquiries; create-only for visitors, read/manage restricted strictly to verified owner/admin."
+    }
+  }
+}

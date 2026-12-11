@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="chassisTop" x1="6" y1="16" x2="58" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A132B" />
+      <stop offset="100%" stop-color="#0B0714" />
+    </linearGradient>
+    <linearGradient id="rgbGlow" x1="12" y1="22" x2="56" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8800" />
+      <stop offset="22%" stop-color="#FFEA00" />
+      <stop offset="44%" stop-color="#4AFF1F" />
+      <stop offset="64%" stop-color="#00EEFF" />
+      <stop offset="82%" stop-color="#6B5BFF" />
+      <stop offset="100%" stop-color="#FF1C96" />
+    </linearGradient>
+  </defs>
+
+  <g transform="rotate(-11 32 33)">
+    <!-- 3D Lower Chassis Extrusion & Chin Bevel -->
+    <path
+      d="M5.5 22.5 C3 22.5 2 24 2 26.5 L2 33.5 C2 35.5 3.2 36.8 5 37 L5 45.5 C5 48.2 7 50 9.8 50 L54.2 50 C57 50 59 48.2 59 45.5 L59 26.5 C59 23.8 57 22 54.2 22 L5.5 22.5 Z"
+      fill="#07040E"
+      stroke="#9F7AEA"
+      stroke-opacity="0.45"
+      stroke-width="1.2"
+    />
+
+    <!-- Top Bezel Surface with Integrated Left Lanyard Lug -->
+    <path
+      d="M6.5 18.5 C3.6 18.5 2.4 20 2.4 22.4 L2.4 29.8 C2.4 31.8 3.6 33 5.2 33.2 L5.2 41.2 C5.2 43.6 7.1 45.4 9.6 45.4 L54.4 45.4 C56.9 45.4 58.8 43.6 58.8 41.2 L58.8 22.7 C58.8 20.3 56.9 18.5 54.4 18.5 L6.5 18.5 Z"
+      fill="url(#chassisTop)"
+      stroke="#D4BFFF"
+      stroke-opacity="0.72"
+      stroke-width="1.25"
+    />
+
+    <!-- Signature Strap Lug Cutout -->
+    <rect x="4.5" y="21.8" width="2.2" height="8" rx="1.1" fill="#07040E" stroke="#D4BFFF" stroke-opacity="0.55" stroke-width="0.7" />
+
+    <!-- Recessed RGB Underglow Plate -->
+    <rect x="9.5" y="21.4" width="46.5" height="20.6" rx="2.4" fill="url(#rgbGlow)" />
+
+    <!-- Row 1 Keys -->
+    <rect x="10.8" y="22.4" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="17" y="22.4" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="23.2" y="22.4" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="29.4" y="22.4" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="35.6" y="22.4" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="41.8" y="22.4" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="48" y="22.4" width="6.8" height="4.4" rx="0.9" fill="#1A1924" />
+
+    <!-- Row 2 Keys -->
+    <rect x="10.8" y="27.8" width="7.2" height="4.4" rx="0.9" fill="#1A1924" />
+    <rect x="19" y="27.8" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="25.2" y="27.8" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="31.4" y="27.8" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="37.6" y="27.8" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="43.8" y="27.8" width="11" height="4.4" rx="0.9" fill="#1A1924" />
+
+    <!-- Row 3 Keys -->
+    <rect x="10.8" y="33.2" width="8.8" height="4.4" rx="0.9" fill="#1A1924" />
+    <rect x="20.6" y="33.2" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="26.8" y="33.2" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="33" y="33.2" width="5.2" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="39.2" y="33.2" width="6.6" height="4.4" rx="0.9" fill="#14141B" />
+    <rect x="47.2" y="33.2" width="7.6" height="4.4" rx="0.9" fill="#1A1924" />
+
+    <!-- Row 4 Spacebar + Modifiers -->
+    <rect x="10.8" y="38.4" width="6.4" height="2.8" rx="0.8" fill="#1A1924" />
+    <rect x="18.4" y="38.4" width="21.4" height="2.8" rx="0.8" fill="#181820" />
+    <rect x="23.6" y="39.3" width="11" height="1" rx="0.5" fill="#F7F8FA" fill-opacity="0.85" />
+    <rect x="41" y="38.4" width="5.4" height="2.8" rx="0.8" fill="#1A1924" />
+    <rect x="47.6" y="38.4" width="7.2" height="2.8" rx="0.8" fill="#1A1924" />
+  </g>
+</svg>

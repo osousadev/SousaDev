@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 4 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email in ['cadusousa454@gmail.com', 'sousadev454@gmail.com']
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isAllowedProjectType(value) {
+      return value in [
+        'Site Corporativo & Institucional',
+        'Combo DNIT/SIFEN + Loja Transfronteriza',
+        'E-commerce com Pix, Cartão & Bancard',
+        'CRM WhatsApp · Identidade NUVIO',
+        'CRM WhatsApp · Marca Própria',
+        'Plataforma Web & Sistema Sob Medida',
+        'Aplicativo Móvel iOS & Android',
+        'Parcerias Contábeis SIFEN 2027',
+        'Network / Parceria'
+      ];
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'referenceId',
+          'name',
+          'email',
+          'projectType',
+          'message',
+          'locale',
+          'status',
+          'emailDispatched',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceId',
+          'name',
+          'email',
+          'projectType',
+          'message',
+          'locale',
+          'status',
+          'emailDispatched',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.referenceId is string
+        && data.referenceId.size() >= 4
+        && data.referenceId.size() <= 24
+        && data.referenceId.matches('^SD-[A-F0-9]+$')
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 120
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.projectType is string
+        && data.projectType.size() <= 80
+        && isAllowedProjectType(data.projectType)
+        && data.message is string
+        && data.message.size() >= 10
+        && data.message.size() <= 2000
+        && data.locale is string
+        && data.locale.size() == 2
+        && data.locale in ['pt', 'en']
+        && data.status is string
+        && data.status.size() <= 16
+        && data.status in ['new', 'reviewed', 'replied']
+        && data.emailDispatched is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().referenceId == inquiryId
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(inquiryId)
+        && isAdmin()
+        && isValidInquiry(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  --bg-midnight: #0a0614;
+  --surface-midnight: #130b26;
+  --surface-fallback: #191033;
+  --ink-light: #efeafd;
+  --accent-lavender: #d4bfff;
+  --accent-amethyst: #9d8fd6;
+  --accent-royal: #4c2e9b;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background-color: var(--bg-midnight);
+    color: var(--ink-light);
+    font-family: 'Kanit', sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body,
+  #root {
+    background-color: var(--bg-midnight);
+    color: var(--ink-light);
+    font-family: 'Kanit', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.hero-heading {
+  background: linear-gradient(180deg, #8f7ae6 0%, #e7dbff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.contact-button-surface {
+  background: linear-gradient(123deg, #2d1863 7%, #8b5cf6 40%, #c4b5fd 72%, #e0c3fc 100%);
+  box-shadow: 0px 4px 12px rgba(167, 139, 250, 0.25), 4px 4px 12px #3b1e7a inset;
+  outline: 2px solid #efeafd;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

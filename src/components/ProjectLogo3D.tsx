@@ -1,0 +1,628 @@
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+export type ProjectLogoVariant = 'nuvio' | 'inovamind';
+
+export interface ProjectLogo3DProps {
+  variant: ProjectLogoVariant;
+  className?: string;
+}
+
+const _dummy = new THREE.Object3D();
+
+function normalizeGeometryUvs(geo: THREE.BufferGeometry) {
+  geo.computeBoundingBox();
+  const box = geo.boundingBox;
+  if (!box) return;
+  const pos = geo.getAttribute('position');
+  const uv = geo.getAttribute('uv');
+  if (!pos || !uv) return;
+
+  const sizeX = Math.max(box.max.x - box.min.x, 1e-4);
+  const sizeY = Math.max(box.max.y - box.min.y, 1e-4);
+
+  for (let i = 0; i < pos.count; i++) {
+    const u = (pos.getX(i) - box.min.x) / sizeX;
+    const v = (pos.getY(i) - box.min.y) / sizeY;
+    uv.setXY(i, u, v);
+  }
+  uv.needsUpdate = true;
+}
+
+function createNuvioGradientTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createLinearGradient(40, 40, 470, 470);
+    grad.addColorStop(0.0, '#19EAFF');
+    grad.addColorStop(0.45, '#2A8BFF');
+    grad.addColorStop(0.82, '#625BFF');
+    grad.addColorStop(1.0, '#8C52FF');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createCoreFlareTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(128, 128, 4, 128, 128, 126);
+    grad.addColorStop(0.0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.18, 'rgba(130, 240, 255, 0.92)');
+    grad.addColorStop(0.45, 'rgba(14, 165, 233, 0.42)');
+    grad.addColorStop(1.0, 'rgba(14, 165, 233, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Subtle horizontal optical lens streak matching the brain logo flare
+    const streak = ctx.createLinearGradient(8, 128, 248, 128);
+    streak.addColorStop(0.0, 'rgba(56, 189, 248, 0)');
+    streak.addColorStop(0.35, 'rgba(125, 211, 252, 0.35)');
+    streak.addColorStop(0.5, 'rgba(255, 255, 255, 0.85)');
+    streak.addColorStop(0.65, 'rgba(125, 211, 252, 0.35)');
+    streak.addColorStop(1.0, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = streak;
+    ctx.fillRect(8, 122, 240, 12);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildNuvioLogo(
+  maxAnisotropy: number,
+  disposables: { dispose: () => void }[]
+): { group: THREE.Group; orb: THREE.Mesh } {
+  const group = new THREE.Group();
+
+  // Puffy 3-lobe cloud silhouette matching the Nuvio emblem
+  const cloudShape = new THREE.Shape();
+  cloudShape.moveTo(-0.78, -0.52);
+  cloudShape.lineTo(0.76, -0.52);
+  cloudShape.bezierCurveTo(1.22, -0.52, 1.36, 0.14, 0.92, 0.34);
+  cloudShape.bezierCurveTo(0.86, 0.44, 0.72, 0.48, 0.62, 0.46);
+  cloudShape.bezierCurveTo(0.56, 0.98, -0.26, 1.12, -0.58, 0.62);
+  cloudShape.bezierCurveTo(-0.76, 0.66, -1.04, 0.48, -1.06, 0.22);
+  cloudShape.bezierCurveTo(-1.32, 0.08, -1.26, -0.52, -0.78, -0.52);
+
+  const cloudGeo = new THREE.ExtrudeGeometry(cloudShape, {
+    depth: 0.38,
+    bevelEnabled: true,
+    bevelThickness: 0.13,
+    bevelSize: 0.11,
+    bevelSegments: 5,
+    curveSegments: 28,
+  });
+  cloudGeo.center();
+  normalizeGeometryUvs(cloudGeo);
+
+  const gradTex = createNuvioGradientTexture(maxAnisotropy);
+  const cloudMat = new THREE.MeshPhysicalMaterial({
+    map: gradTex,
+    emissiveMap: gradTex,
+    emissive: new THREE.Color('#1B4DFF'),
+    emissiveIntensity: 0.28,
+    metalness: 0.16,
+    roughness: 0.22,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.14,
+  });
+
+  const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
+  cloudMesh.position.set(-0.08, -0.08, 0);
+  group.add(cloudMesh);
+
+  // Bold inset/relief 'N' letterform passing cleanly through the cloud center
+  const w = 0.46;
+  const h = 0.56;
+  const t = 0.13;
+  const nShape = new THREE.Shape();
+  nShape.moveTo(-w / 2, -h / 2);
+  nShape.lineTo(-w / 2, h / 2);
+  nShape.lineTo(-w / 2 + t, h / 2);
+  nShape.lineTo(w / 2 - t, -h / 2 + t * 1.45);
+  nShape.lineTo(w / 2 - t, h / 2);
+  nShape.lineTo(w / 2, h / 2);
+  nShape.lineTo(w / 2, -h / 2);
+  nShape.lineTo(w / 2 - t, -h / 2);
+  nShape.lineTo(-w / 2 + t, h / 2 - t * 1.45);
+  nShape.lineTo(-w / 2 + t, -h / 2);
+  nShape.closePath();
+
+  const nGeo = new THREE.ExtrudeGeometry(nShape, {
+    depth: 0.68,
+    bevelEnabled: true,
+    bevelThickness: 0.018,
+    bevelSize: 0.014,
+    bevelSegments: 3,
+  });
+  nGeo.center();
+
+  const nMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#090D18'),
+    metalness: 0.35,
+    roughness: 0.26,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.18,
+  });
+  const nMesh = new THREE.Mesh(nGeo, nMat);
+  nMesh.position.set(-0.08, -0.14, 0);
+  group.add(nMesh);
+
+  // Floating glowing cyan dot at upper-right shoulder
+  const orbGeo = new THREE.SphereGeometry(0.21, 32, 24);
+  const orbMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#35F3FF'),
+    emissive: new THREE.Color('#00D8FF'),
+    emissiveIntensity: 0.85,
+    metalness: 0.12,
+    roughness: 0.16,
+    clearcoat: 0.95,
+  });
+  const orb = new THREE.Mesh(orbGeo, orbMat);
+  orb.position.set(1.04, 0.78, 0.12);
+  group.add(orb);
+
+  group.scale.setScalar(0.95);
+  disposables.push(cloudGeo, gradTex, cloudMat, nGeo, nMat, orbGeo, orbMat);
+
+  return { group, orb };
+}
+
+function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildInovamindBrain(disposables: { dispose: () => void }[]): {
+  group: THREE.Group;
+  flare: THREE.Sprite;
+} {
+  const group = new THREE.Group();
+  const rand = mulberry32(2026);
+  const nodes: THREE.Vector3[] = [];
+
+  // 1. Left & Right cerebral cortex hemispheres (side profile: X = front(-)/back(+), Y = vertical)
+  const cortexCount = 128;
+  for (let i = 0; i < cortexCount; i++) {
+    const side = i % 2 === 0 ? 1 : -1;
+    // Golden-angle spherical distribution shaped into anatomical brain lobes
+    const u = (i + 0.5) / cortexCount;
+    const phi = Math.acos(1 - 2 * u);
+    const theta = i * 2.3999632;
+
+    let nx = Math.sin(phi) * Math.cos(theta);
+    let ny = Math.cos(phi);
+    let nz = Math.abs(Math.sin(phi) * Math.sin(theta)); // outward for each hemisphere
+
+    // Slight gyri/sulci cortical undulation
+    const ridge = 1 + 0.06 * Math.sin(nx * 9.0 + ny * 7.0);
+    // Frontal taper (negative X) & rounded occipital (positive X)
+    const frontTaper = nx < 0 ? 0.92 : 1.04;
+    const temporalBulge = ny < -0.1 && nx > -0.45 && nx < 0.35 ? 1.12 : 1.0;
+
+    const px = nx * 1.18 * frontTaper * ridge;
+    let py = ny * 0.84 * ridge + 0.14;
+    // Flatten base slightly like ventral temporal surface
+    if (py < -0.22) {
+      py = -0.22 + (py + 0.22) * 0.45;
+    }
+    const pz = side * (0.09 + nz * 0.62 * temporalBulge * ridge);
+    nodes.push(new THREE.Vector3(px, py, pz));
+  }
+
+  // 2. Cerebellum tuck (lower-posterior right)
+  for (let i = 0; i < 24; i++) {
+    const side = i % 2 === 0 ? 1 : -1;
+    const a = (i / 24) * Math.PI * 2;
+    const r = 0.26 + rand() * 0.14;
+    const px = 0.56 + Math.cos(a) * r * 1.15;
+    const py = -0.34 + Math.sin(a) * r * 0.72;
+    const pz = side * (0.1 + rand() * 0.34);
+    nodes.push(new THREE.Vector3(px, py, pz));
+  }
+
+  // 3. Brainstem descending diagonally
+  for (let i = 0; i < 12; i++) {
+    const t = i / 11;
+    const px = 0.16 + t * 0.22 + (rand() - 0.5) * 0.1;
+    const py = -0.32 - t * 0.46;
+    const pz = (rand() - 0.5) * 0.18;
+    nodes.push(new THREE.Vector3(px, py, pz));
+  }
+
+  // Build nearest-neighbor synaptic edge network
+  const linePositions: number[] = [];
+  const edgeSet = new Set<string>();
+
+  for (let i = 0; i < nodes.length; i++) {
+    const dists: { idx: number; d: number }[] = [];
+    for (let j = 0; j < nodes.length; j++) {
+      if (i === j) continue;
+      const d = nodes[i].distanceToSquared(nodes[j]);
+      if (d < 0.42) dists.push({ idx: j, d });
+    }
+    dists.sort((a, b) => a.d - b.d);
+    const maxLinks = 4;
+    for (let k = 0; k < Math.min(maxLinks, dists.length); k++) {
+      const j = dists[k].idx;
+      const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+      if (!edgeSet.has(key)) {
+        edgeSet.add(key);
+        linePositions.push(
+          nodes[i].x,
+          nodes[i].y,
+          nodes[i].z,
+          nodes[j].x,
+          nodes[j].y,
+          nodes[j].z
+        );
+      }
+    }
+  }
+
+  // Inner core filaments radiating from synaptic center
+  const coreOrigin = new THREE.Vector3(-0.04, 0.02, 0);
+  for (let i = 0; i < nodes.length; i += 6) {
+    linePositions.push(coreOrigin.x, coreOrigin.y, coreOrigin.z, nodes[i].x, nodes[i].y, nodes[i].z);
+  }
+
+  const lineGeo = new THREE.BufferGeometry();
+  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+  const lineMat = new THREE.LineBasicMaterial({
+    color: new THREE.Color('#38BDF8'),
+    transparent: true,
+    opacity: 0.65,
+  });
+  const networkLines = new THREE.LineSegments(lineGeo, lineMat);
+  group.add(networkLines);
+
+  // Glowing synaptic node spheres (InstancedMesh)
+  const nodeGeo = new THREE.SphereGeometry(1, 12, 10);
+  const nodeMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#FFFFFF'),
+    toneMapped: false,
+  });
+  const nodeMesh = new THREE.InstancedMesh(nodeGeo, nodeMat, nodes.length);
+  const nodeColor = new THREE.Color();
+
+  nodes.forEach((pt, idx) => {
+    const scale = 0.024 + (idx % 5 === 0 ? 0.018 : 0.008);
+    _dummy.position.copy(pt);
+    _dummy.rotation.set(0, 0, 0);
+    _dummy.scale.setScalar(scale);
+    _dummy.updateMatrix();
+    nodeMesh.setMatrixAt(idx, _dummy.matrix);
+
+    if (idx % 7 === 0) {
+      nodeColor.set('#E0F7FF');
+    } else if (idx % 3 === 0) {
+      nodeColor.set('#38E8FF');
+    } else {
+      nodeColor.set('#0EA5E9');
+    }
+    nodeMesh.setColorAt(idx, nodeColor);
+  });
+  nodeMesh.instanceMatrix.needsUpdate = true;
+  if (nodeMesh.instanceColor) nodeMesh.instanceColor.needsUpdate = true;
+  nodeMesh.computeBoundingSphere();
+  group.add(nodeMesh);
+
+  // Radiant core synaptic flare
+  const flareTex = createCoreFlareTexture();
+  const flareMat = new THREE.SpriteMaterial({
+    map: flareTex,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    transparent: true,
+    opacity: 0.95,
+  });
+  const flare = new THREE.Sprite(flareMat);
+  flare.position.copy(coreOrigin);
+  flare.scale.set(1.55, 1.35, 1);
+  group.add(flare);
+
+  // Initial iconic side-3/4 orientation matching the reference brain logo
+  group.rotation.set(0.08, -0.22, 0);
+  group.scale.setScalar(0.95);
+  disposables.push(lineGeo, lineMat, nodeGeo, nodeMat, flareTex, flareMat);
+
+  return { group, flare };
+}
+
+export function ProjectLogo3D({ variant, className = '' }: ProjectLogo3DProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const isSoftwareGl = (() => {
+      try {
+        const probe = document.createElement('canvas');
+        const gl = probe.getContext('webgl2');
+        if (!gl) return true;
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+        const gpu = String(gl.getParameter(param));
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+      } catch {
+        return true;
+      }
+    })();
+
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: !isSoftwareGl,
+      powerPreference: 'high-performance',
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+    renderer.shadowMap.enabled = false;
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.setAttribute('aria-hidden', 'true');
+
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+
+    const width = Math.max(container.clientWidth, 260);
+    const height = Math.max(container.clientHeight, 240);
+    const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 30);
+    camera.position.set(0, 0, 5.1);
+    renderer.setSize(width, height, false);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envTarget.texture;
+    pmremGenerator.dispose();
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(3.5, 4.5, 5.5);
+    scene.add(keyLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xc8ecff, 0x0a1020, 0.9);
+    scene.add(hemiLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.3);
+    rimLight.position.set(-4.0, -2.5, -3.0);
+    scene.add(rimLight);
+
+    const disposables: { dispose: () => void }[] = [envTarget.texture, envTarget];
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    let nuvioOrb: THREE.Mesh | null = null;
+    let brainFlare: THREE.Sprite | null = null;
+    let subjectGroup: THREE.Group;
+
+    if (variant === 'nuvio') {
+      const built = buildNuvioLogo(maxAniso, disposables);
+      subjectGroup = built.group;
+      nuvioOrb = built.orb;
+    } else {
+      const built = buildInovamindBrain(disposables);
+      subjectGroup = built.group;
+      brainFlare = built.flare;
+    }
+    rootGroup.add(subjectGroup);
+
+    if (!isSoftwareGl) {
+      renderer.compile(scene, camera);
+    }
+
+    let pointerTargetX = 0;
+    let pointerTargetY = 0;
+    let dragVelocityY = 0;
+    let dragVelocityX = 0;
+    let isDragging = false;
+    let isHovering = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let hoverLift = 0;
+    let isVisible = true;
+    let hasRenderedInitial = false;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const localX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const localY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        pointerTargetX = THREE.MathUtils.clamp(localY * 0.35, -0.45, 0.45);
+        pointerTargetY = THREE.MathUtils.clamp(localX * 0.55, -0.65, 0.65);
+      }
+
+      if (isDragging) {
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        dragVelocityY += dx * 0.014;
+        dragVelocityX += dy * 0.01;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      isDragging = true;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    };
+
+    const handlePointerUp = () => {
+      isDragging = false;
+    };
+
+    const handlePointerEnter = () => {
+      isHovering = true;
+    };
+
+    const handlePointerLeave = () => {
+      isHovering = false;
+      pointerTargetX = 0;
+      pointerTargetY = 0;
+    };
+
+    const handleResize = () => {
+      const w = Math.max(container.clientWidth, 260);
+      const h = Math.max(container.clientHeight, 240);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      renderer.render(scene, camera);
+    };
+
+    container.addEventListener('pointermove', handlePointerMove, { passive: true });
+    container.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    container.addEventListener('pointerenter', handlePointerEnter, { passive: true });
+    container.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+    window.addEventListener('pointerup', handlePointerUp, { passive: true });
+    window.addEventListener('resize', handleResize);
+
+    let lastTime = performance.now();
+    const startTime = lastTime;
+    let frameId = 0;
+    let disposed = false;
+
+    function afterDraw(cb: () => void) {
+      const gl = renderer.getContext() as WebGL2RenderingContext;
+      const sync = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      if (!sync) {
+        frameId = window.setTimeout(cb, 90);
+        return;
+      }
+      gl.flush();
+      const poll = () => {
+        if (disposed) {
+          gl.deleteSync(sync);
+          return;
+        }
+        const state = gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (state === gl.UNSIGNALED) {
+          frameId = window.setTimeout(poll, 5);
+        } else {
+          gl.deleteSync(sync);
+          frameId = window.setTimeout(cb, 90);
+        }
+      };
+      frameId = window.setTimeout(poll, 5);
+    }
+
+    function scheduleNext() {
+      if (disposed) return;
+      if (isSoftwareGl) {
+        afterDraw(tick);
+      } else {
+        frameId = requestAnimationFrame(tick);
+      }
+    }
+
+    function tick() {
+      if (disposed) return;
+      if (!isVisible && hasRenderedInitial) {
+        frameId = window.setTimeout(tick, 220);
+        return;
+      }
+
+      const now = performance.now();
+      const delta = Math.min((now - lastTime) / 1000, 0.05);
+      const elapsed = (now - startTime) / 1000;
+      lastTime = now;
+
+      dragVelocityY = THREE.MathUtils.damp(dragVelocityY, 0, 4.5, delta);
+      dragVelocityX = THREE.MathUtils.damp(dragVelocityX, 0, 4.5, delta);
+      hoverLift = THREE.MathUtils.damp(hoverLift, isHovering ? 1 : 0, 6.0, delta);
+
+      rootGroup.rotation.x = THREE.MathUtils.damp(
+        rootGroup.rotation.x,
+        pointerTargetX + dragVelocityX + Math.sin(elapsed * 0.55) * 0.06,
+        5.5,
+        delta
+      );
+      rootGroup.rotation.y = THREE.MathUtils.damp(
+        rootGroup.rotation.y,
+        pointerTargetY + dragVelocityY + Math.cos(elapsed * 0.45) * 0.16,
+        5.5,
+        delta
+      );
+
+      subjectGroup.position.y = Math.sin(elapsed * 1.2) * 0.045;
+      const targetScale = 0.95 + hoverLift * 0.06;
+      subjectGroup.scale.setScalar(THREE.MathUtils.damp(subjectGroup.scale.x, targetScale, 6.0, delta));
+
+      if (nuvioOrb) {
+        nuvioOrb.position.y = 0.78 + Math.sin(elapsed * 1.8) * 0.055 + hoverLift * 0.08;
+      }
+      if (brainFlare) {
+        const pulse = 1 + Math.sin(elapsed * 2.2) * 0.08 + hoverLift * 0.12;
+        brainFlare.scale.set(1.55 * pulse, 1.35 * pulse, 1);
+      }
+
+      renderer.render(scene, camera);
+      hasRenderedInitial = true;
+      scheduleNext();
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((entry) => entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(container);
+
+    tick();
+
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      container.removeEventListener('pointermove', handlePointerMove);
+      container.removeEventListener('pointerdown', handlePointerDown);
+      container.removeEventListener('pointerenter', handlePointerEnter);
+      container.removeEventListener('pointerleave', handlePointerLeave);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('resize', handleResize);
+      disposables.forEach((d) => d.dispose());
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, [variant]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`w-full h-full cursor-grab active:cursor-grabbing select-none ${className}`}
+      style={{ touchAction: 'pan-y' }}
+      aria-hidden="true"
+    />
+  );
+}
