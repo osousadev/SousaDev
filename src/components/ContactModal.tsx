@@ -9,6 +9,7 @@ export interface ContactModalProps {
   isOpen: boolean;
   locale: Locale;
   initialMessage?: string;
+  initialProjectType?: string;
   onClose: () => void;
 }
 
@@ -24,11 +25,12 @@ export function ContactModal({
   isOpen,
   locale,
   initialMessage = '',
+  initialProjectType = '',
   onClose,
 }: ContactModalProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [projectType, setProjectType] = useState('Combo DNIT/SIFEN + Loja Transfronteriza');
+  const [projectType, setProjectType] = useState('Landing Pages de Alta Conversão');
   const [message, setMessage] = useState('');
   const [honeypotWebsite, setHoneypotWebsite] = useState('');
   const [errors, setErrors] = useState<Partial<Record<'name' | 'email' | 'message', string>>>({});
@@ -50,8 +52,11 @@ export function ContactModal({
       if (initialMessage) {
         setMessage(stripControlChars(initialMessage, true));
       }
+      if (initialProjectType) {
+        setProjectType(initialProjectType);
+      }
     }
-  }, [isOpen, initialMessage]);
+  }, [isOpen, initialMessage, initialProjectType]);
 
   useEffect(() => {
     if (cooldownSeconds <= 0) return;
@@ -63,13 +68,19 @@ export function ContactModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -271,11 +282,11 @@ export function ContactModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="contact-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-[32px] sm:rounded-[44px] border-2 border-[#EFEAFD] bg-[#0A0614] p-6 sm:p-8 md:p-10 text-[#EFEAFD]"
+        className="relative w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-[24px] sm:rounded-[40px] border-2 border-[#EFEAFD] bg-[#0A0614] p-5 sm:p-8 md:p-10 text-[#EFEAFD]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#EFEAFD]/15">
@@ -451,29 +462,46 @@ export function ContactModal({
                 onChange={(e) => setProjectType(e.target.value)}
                 className="w-full rounded-2xl border border-[#EFEAFD]/30 bg-[#130B26] px-4 py-3 text-base text-[#EFEAFD] focus:border-[#D4BFFF] focus:outline-none"
               >
+                <option value="Landing Pages de Alta Conversão">
+                  01. Landing Pages de Alta Conversão
+                </option>
                 <option value="Site Corporativo & Institucional">
-                  01. Site Corporativo &amp; Institucional
+                  02. Site Corporativo &amp; Institucional
                 </option>
-                <option value="Combo DNIT/SIFEN + Loja Transfronteriza">
-                  02. Combo Adequação DNIT/SIFEN + Loja Transfronteriza
+                <option value="Site de Vendas para Loja de Carros">
+                  03. Site de Vendas para Loja de Carros
                 </option>
-                <option value="E-commerce com Pix, Cartão & Bancard">
-                  03. E-commerce com Pix, Cartão &amp; Bancard
+                <option value="Loja Online (Moda, Roupas & Varejo)">
+                  04. Loja Online (Moda, Roupas &amp; Varejo)
                 </option>
-                <option value="CRM WhatsApp · Identidade NUVIO">
-                  04. CRM WhatsApp · Identidade NUVIO
+                <option value="Sistema de Orçamentos & Propostas">
+                  05. Sistema de Orçamentos &amp; Propostas
                 </option>
-                <option value="CRM WhatsApp · Marca Própria">
-                  05. CRM WhatsApp · Marca Própria
+                <option value="Sistema de Ponto Eletrônico (Apenas Ponto)">
+                  06. Sistema de Ponto Eletrônico (Apenas Ponto)
                 </option>
-                <option value="Plataforma Web & Sistema Sob Medida">
-                  06. Plataforma Web &amp; Sistema Sob Medida
+                <option value="Sistema de Controle de Escalas (Apenas Escala)">
+                  07. Sistema de Controle de Escalas (Apenas Escala)
+                </option>
+                <option value="CRM WhatsApp & Atendimento (Marca Própria)">
+                  08. CRM WhatsApp &amp; Atendimento (Marca Própria)
+                </option>
+                <option value="Sistema Tributário & Adequação Fiscal (IBS/CBS · SIFEN)">
+                  09. Sistema Tributário &amp; Adequação Fiscal (IBS/CBS · SIFEN)
+                </option>
+                <option value="ERP Próprio Modular (Estoque, Financeiro & Vendas)">
+                  10. ERP Próprio Modular (Estoque, Financeiro &amp; Vendas)
+                </option>
+                <option value="Plataforma Web & API Corporativa Sob Medida">
+                  11. Plataforma Web &amp; API Corporativa Sob Medida
                 </option>
                 <option value="Aplicativo Móvel iOS & Android">
-                  07. Aplicativo Móvel iOS &amp; Android
+                  12. Aplicativo Móvel iOS &amp; Android
                 </option>
-                <option value="Parcerias Contábeis SIFEN 2027">
-                  Parcerias Contábeis (SIFEN 2027)
+                <option value="Consultoria & Arquitetura de Software">
+                  {locale === 'pt'
+                    ? 'Consultoria & Arquitetura de Software'
+                    : 'Consulting & Software Architecture'}
                 </option>
                 <option value="Network / Parceria">
                   {locale === 'pt' ? 'Network / Parceria' : 'Networking / Partnership'}

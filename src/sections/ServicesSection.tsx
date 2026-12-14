@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { Check, Handshake } from 'lucide-react';
 import { FadeIn } from '../components/FadeIn';
 import {
-  ACCOUNTING_PARTNERSHIP,
+  PORTFOLIO_PARTNERSHIP,
   SCOPE_ADDONS,
   SOLUTIONS_LIST,
   type Locale,
+  type ServiceCategory,
 } from '../data/portfolioData';
 import {
   computeScopeSummary,
@@ -16,13 +17,29 @@ import {
 
 export interface ServicesSectionProps {
   locale: Locale;
-  onRequestScopeQuote: (prefilledMessage: string) => void;
+  onRequestScopeQuote: (prefilledMessage: string, preselectedProjectType?: string) => void;
 }
 
+const CATEGORY_TABS: { id: ServiceCategory; label: { pt: string; en: string } }[] = [
+  { id: 'all', label: { pt: 'Todos (12)', en: 'All (12)' } },
+  { id: 'web', label: { pt: 'Web & Lojas (4)', en: 'Web & Stores (4)' } },
+  { id: 'systems', label: { pt: 'Sistemas & RH (4)', en: 'Systems & Ops (4)' } },
+  { id: 'enterprise', label: { pt: 'Fiscal, ERP & Mobile (4)', en: 'Fiscal, ERP & Mobile (4)' } },
+];
+
 export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSectionProps) {
-  const [selectedPlanId, setSelectedPlanId] = useState<string>(SOLUTIONS_LIST[1].id);
+  const [activeCategory, setActiveCategory] = useState<ServiceCategory>('all');
+  const [selectedPlanId, setSelectedPlanId] = useState<string>(SOLUTIONS_LIST[0].id);
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [includeMaintenance, setIncludeMaintenance] = useState<boolean>(true);
+
+  const visiblePlans = useMemo(
+    () =>
+      activeCategory === 'all'
+        ? SOLUTIONS_LIST
+        : SOLUTIONS_LIST.filter((plan) => plan.category === activeCategory),
+    [activeCategory]
+  );
 
   const selectedPlan = useMemo(
     () => SOLUTIONS_LIST.find((p) => p.id === selectedPlanId) ?? SOLUTIONS_LIST[0],
@@ -63,117 +80,129 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
 
     const message =
       locale === 'pt'
-        ? `Olá SousaDev, gostaria de solicitar proposta para o seguinte escopo:\n\nPlano base: ${selectedPlan.number}. ${selectedPlan.title.pt}\nMódulos adicionais:\n${activeAddonsText || '- Nenhum adicional selecionado'}\n\nInvestimento estimado: ${totalText}\nPrazo estimado: ${weeksText}\nManutenção mensal: ${maintText}`
-        : `Hi SousaDev, I'd like to request a proposal for the following scope:\n\nBase plan: ${selectedPlan.number}. ${selectedPlan.title.en}\nAdditional modules:\n${activeAddonsText || '- No add-ons selected'}\n\nEstimated investment: ${totalText}\nEstimated timeline: ${weeksText}\nMonthly maintenance: ${maintText}`;
+        ? `Olá SousaDev, gostaria de conversar sobre um projeto com base neste escopo:\n\nSolução base: ${selectedPlan.number}. ${selectedPlan.title.pt}\nMódulos adicionais:\n${activeAddonsText || '- Nenhum adicional selecionado'}\n\nReferência estimada: ${totalText}\nPrazo estimado: ${weeksText}\nSuporte mensal: ${maintText}`
+        : `Hi SousaDev, I'd like to discuss a project based on this scope:\n\nBase solution: ${selectedPlan.number}. ${selectedPlan.title.en}\nAdditional modules:\n${activeAddonsText || '- No add-ons selected'}\n\nEstimated reference: ${totalText}\nEstimated timeline: ${weeksText}\nMonthly support: ${maintText}`;
 
-    onRequestScopeQuote(message);
+    onRequestScopeQuote(message, selectedPlan.title.pt);
   };
 
   return (
     <section
       id="services"
-      className="relative z-0 bg-[#130B26] text-[#EFEAFD] border-t border-[#EFEAFD]/15 rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32"
+      className="relative z-0 bg-[#130B26] text-[#EFEAFD] border-t border-[#EFEAFD]/15 rounded-t-[32px] sm:rounded-t-[48px] md:rounded-t-[60px] px-4 sm:px-8 md:px-10 py-16 sm:py-24 md:py-32"
     >
       <div className="max-w-5xl mx-auto">
         <FadeIn delay={0} y={40}>
           <h2
-            className="hero-heading font-black uppercase leading-none tracking-tight text-center"
-            style={{ fontSize: 'clamp(2.75rem, 10vw, 132px)' }}
+            className="hero-heading font-black uppercase leading-none tracking-tight text-center text-balance"
+            style={{ fontSize: 'clamp(2.2rem, 8.2vw, 112px)' }}
           >
-            {locale === 'pt' ? 'Planos & Soluções' : 'Plans & Solutions'}
+            {locale === 'pt' ? 'Escopo & Soluções' : 'Scope & Solutions'}
           </h2>
         </FadeIn>
 
-        <div className="mt-8 mb-14 sm:mb-20 flex justify-center">
-          <p className="text-sm sm:text-base font-light text-[#EFEAFD]/75 text-center max-w-2xl">
+        <div className="mt-6 sm:mt-8 mb-8 sm:mb-12 flex justify-center">
+          <p className="text-sm sm:text-base font-light text-[#EFEAFD]/75 text-center max-w-2xl leading-relaxed">
             {locale === 'pt'
-              ? 'Planos, combos e soluções principais com valores transparentes em Dólar (US$).'
-              : 'Core plans, compliance combos, and tailored systems with transparent USD (US$) pricing.'}
+              ? 'Especialidades de engenharia full-stack e referências transparentes de mercado em Dólar (US$), baseadas nas arquiteturas que desenvolvo no dia a dia.'
+              : 'Full-stack engineering capabilities and transparent USD (US$) market reference ranges grounded in systems I build and maintain.'}
           </p>
         </div>
 
-        <div>
-          {SOLUTIONS_LIST.map((plan, index) => {
+        <div
+          role="tablist"
+          aria-label={locale === 'pt' ? 'Filtrar especialidades' : 'Filter capabilities'}
+          className="mb-8 sm:mb-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+        >
+          {CATEGORY_TABS.map((tab) => {
+            const isActive = activeCategory === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveCategory(tab.id)}
+                className={`min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-full text-xs sm:text-sm font-medium uppercase tracking-wider whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  isActive
+                    ? 'bg-[#D4BFFF] text-[#0A0614]'
+                    : 'border border-[#EFEAFD]/25 text-[#EFEAFD]/80 hover:border-[#D4BFFF]/60 hover:text-[#EFEAFD]'
+                }`}
+              >
+                {tab.label[locale]}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          {visiblePlans.map((plan, index) => {
             const isSelected = selectedPlanId === plan.id;
             return (
-              <FadeIn key={plan.id} delay={Math.min(index * 0.06, 0.3)} y={24}>
+              <FadeIn key={plan.id} delay={Math.min(index * 0.04, 0.24)} y={20}>
                 <article
-                  className={`flex flex-col md:flex-row md:items-start gap-4 sm:gap-8 md:gap-12 py-8 sm:py-10 border-b border-[#EFEAFD]/15 first:border-t transition-colors ${
-                    plan.featured
-                      ? 'bg-[#191033] border border-[#9D8FD6]/35 -mx-4 sm:-mx-6 px-4 sm:px-6 rounded-3xl my-2'
-                      : ''
+                  className={`h-full flex flex-col justify-between gap-4 rounded-[28px] border p-6 sm:p-7 transition-colors ${
+                    isSelected
+                      ? 'bg-[#191033] border-[#D4BFFF]/70'
+                      : 'bg-[#0A0614] border-[#EFEAFD]/15 hover:border-[#9D8FD6]/50'
                   }`}
                 >
-                  <span
-                    className="font-black text-[#EFEAFD] leading-none tabular-nums shrink-0"
-                    style={{ fontSize: 'clamp(2.75rem, 8vw, 112px)' }}
-                  >
-                    {plan.number}
-                  </span>
-
-                  <div className="flex-1 flex flex-col gap-3">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-x-6 gap-y-2">
-                      <div>
-                        {plan.featured && (
-                          <p className="text-xs font-semibold uppercase tracking-widest text-[#D4BFFF] mb-1">
-                            {locale === 'pt' ? 'Destaque · DNIT / SIFEN 2027' : 'Featured · DNIT / SIFEN 2027'}
-                          </p>
-                        )}
-                        <h3
-                          className="font-medium uppercase text-[#EFEAFD] leading-tight"
-                          style={{ fontSize: 'clamp(1.05rem, 2vw, 1.85rem)' }}
-                        >
-                          {plan.title[locale]}
-                        </h3>
-                      </div>
-
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span className="text-xs font-bold uppercase tracking-widest text-[#9D8FD6] tabular-nums">
+                        #{plan.number}
+                      </span>
                       <p className="text-lg sm:text-xl font-bold text-[#D4BFFF] tabular-nums whitespace-nowrap">
                         {formatUsdPrice(plan.usdPrice)}
                       </p>
                     </div>
 
-                    <p className="font-light leading-relaxed max-w-3xl text-[#EFEAFD]/75 text-sm sm:text-base">
+                    <h3 className="text-lg sm:text-xl font-semibold uppercase text-[#EFEAFD] leading-snug">
+                      {plan.title[locale]}
+                    </h3>
+
+                    <p className="font-light leading-relaxed text-[#EFEAFD]/75 text-sm">
                       {plan.description[locale]}
                     </p>
+                  </div>
 
-                    <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs sm:text-sm text-[#EFEAFD]/65 tabular-nums">
-                        <span>
-                          {locale === 'pt' ? 'Prazo:' : 'Timeline:'}{' '}
-                          <strong className="font-medium text-[#EFEAFD]">
-                            {formatWeeksLabel(plan.weeks, locale)}
-                          </strong>
-                        </span>
-                        <span aria-hidden="true" className="mx-2">
-                          ·
-                        </span>
-                        <span>
-                          {plan.maintenanceLabel[locale]}:{' '}
-                          <strong className="font-medium text-[#EFEAFD]">
-                            {formatUsdPrice(plan.maintenanceUsd)}
-                            {locale === 'pt' ? '/mês' : '/mo'}
-                          </strong>
-                        </span>
-                      </p>
+                  <div className="pt-4 border-t border-[#EFEAFD]/12 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-[#EFEAFD]/65 tabular-nums">
+                      <span>
+                        {locale === 'pt' ? 'Prazo:' : 'Timeline:'}{' '}
+                        <strong className="font-medium text-[#EFEAFD]">
+                          {formatWeeksLabel(plan.weeks, locale)}
+                        </strong>
+                      </span>
+                      <span aria-hidden="true" className="mx-2">
+                        ·
+                      </span>
+                      <span>
+                        {plan.maintenanceLabel[locale]}:{' '}
+                        <strong className="font-medium text-[#EFEAFD]">
+                          {formatUsdPrice(plan.maintenanceUsd)}
+                          {locale === 'pt' ? '/mês' : '/mo'}
+                        </strong>
+                      </span>
+                    </p>
 
-                      <button
-                        type="button"
-                        onClick={() => handleSelectPlanForCalculator(plan.id)}
-                        className={`px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                          isSelected
-                            ? 'bg-[#D4BFFF] text-[#0A0614]'
-                            : 'border border-[#EFEAFD]/30 text-[#EFEAFD] hover:bg-[#EFEAFD]/10'
-                        }`}
-                      >
-                        {isSelected
-                          ? locale === 'pt'
-                            ? 'Ativo no Calculador'
-                            : 'Active in Calculator'
-                          : locale === 'pt'
-                            ? 'Simular Escopo'
-                            : 'Simulate Scope'}
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectPlanForCalculator(plan.id)}
+                      className={`min-h-[44px] inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                        isSelected
+                          ? 'bg-[#D4BFFF] text-[#0A0614]'
+                          : 'border border-[#EFEAFD]/30 text-[#EFEAFD] hover:bg-[#EFEAFD]/10'
+                      }`}
+                    >
+                      {isSelected
+                        ? locale === 'pt'
+                          ? 'Ativo no Simulador'
+                          : 'Active in Estimator'
+                        : locale === 'pt'
+                          ? 'Simular Escopo'
+                          : 'Estimate Scope'}
+                    </button>
                   </div>
                 </article>
               </FadeIn>
@@ -183,21 +212,21 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
 
         <div
           id="scope-calculator"
-          className="mt-16 sm:mt-24 rounded-[32px] sm:rounded-[44px] border border-[#EFEAFD]/20 bg-[#0A0614] p-6 sm:p-8 md:p-10"
+          className="mt-14 sm:mt-20 rounded-[28px] sm:rounded-[40px] border border-[#EFEAFD]/20 bg-[#0A0614] p-5 sm:p-8 md:p-10 scroll-mt-6"
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#EFEAFD]/15">
             <div>
               <p className="text-xs uppercase tracking-widest text-[#D4BFFF] font-medium">
-                {locale === 'pt' ? 'Módulos Adicionais' : 'Additional Modules'}
+                {locale === 'pt' ? 'Simulação de Projeto' : 'Project Scope Simulation'}
               </p>
               <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-[#EFEAFD] mt-1">
-                {locale === 'pt' ? 'Calculadora de Escopo' : 'Scope Calculator'}
+                {locale === 'pt' ? 'Calculadora de Escopo' : 'Scope Estimator'}
               </h3>
             </div>
             <p className="text-sm font-light text-[#EFEAFD]/70 max-w-md">
               {locale === 'pt'
-                ? 'Combine um plano base com módulos adicionais para estimar investimento e prazo total.'
-                : 'Combine a base plan with optional add-ons to estimate total investment and timeline.'}
+                ? 'Combine uma solução base com módulos técnicos para visualizar referência de investimento e prazo.'
+                : 'Combine a base solution with technical modules to preview reference investment and delivery timeline.'}
             </p>
           </div>
 
@@ -208,13 +237,13 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
                   htmlFor="calc-base-plan"
                   className="text-xs uppercase tracking-widest font-medium text-[#EFEAFD]/75"
                 >
-                  {locale === 'pt' ? '1. Escolha o Plano Base' : '1. Select Base Plan'}
+                  {locale === 'pt' ? '1. Escolha a Solução Base' : '1. Select Base Solution'}
                 </label>
                 <select
                   id="calc-base-plan"
                   value={selectedPlanId}
                   onChange={(e) => setSelectedPlanId(e.target.value)}
-                  className="w-full rounded-2xl border border-[#EFEAFD]/25 bg-[#130B26] px-4 py-3 text-sm sm:text-base font-medium text-[#EFEAFD] focus:border-[#D4BFFF] focus:outline-none"
+                  className="w-full min-h-[48px] rounded-2xl border border-[#EFEAFD]/25 bg-[#130B26] px-4 py-3 text-base font-medium text-[#EFEAFD] focus:border-[#D4BFFF] focus:outline-none"
                 >
                   {SOLUTIONS_LIST.map((plan) => (
                     <option key={plan.id} value={plan.id} className="bg-[#0A0614] text-[#EFEAFD]">
@@ -226,7 +255,7 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
 
               <div className="flex flex-col gap-2">
                 <span className="text-xs uppercase tracking-widest font-medium text-[#EFEAFD]/75">
-                  {locale === 'pt' ? '2. Módulos Adicionais' : '2. Optional Add-On Modules'}
+                  {locale === 'pt' ? '2. Módulos Complementares' : '2. Optional Add-On Modules'}
                 </span>
 
                 <div className="flex flex-col divide-y divide-[#EFEAFD]/12 border border-[#EFEAFD]/20 rounded-2xl bg-[#130B26] overflow-hidden">
@@ -319,10 +348,10 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
               </label>
             </div>
 
-            <div className="rounded-[28px] border border-[#9D8FD6]/30 bg-[#130B26] text-[#EFEAFD] p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="rounded-[24px] sm:rounded-[28px] border border-[#9D8FD6]/30 bg-[#130B26] text-[#EFEAFD] p-5 sm:p-8 flex flex-col justify-between gap-6 lg:sticky lg:top-8">
               <div>
                 <p className="text-xs uppercase tracking-widest text-[#9D8FD6]">
-                  {locale === 'pt' ? 'Resumo da Estimativa' : 'Estimated Scope Summary'}
+                  {locale === 'pt' ? 'Resumo de Referência' : 'Estimated Reference Summary'}
                 </p>
                 <h4 className="text-lg sm:text-xl font-semibold uppercase tracking-tight mt-2 text-[#EFEAFD]">
                   {selectedPlan.number}. {selectedPlan.title[locale]}
@@ -331,7 +360,7 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
                 <div className="mt-6 pt-6 border-t border-[#EFEAFD]/15 flex flex-col gap-4">
                   <div>
                     <p className="text-xs uppercase tracking-widest text-[#EFEAFD]/60">
-                      {locale === 'pt' ? 'Investimento Total (Setup)' : 'Total Setup Investment'}
+                      {locale === 'pt' ? 'Referência Total (Setup)' : 'Total Reference (Setup)'}
                     </p>
                     <p
                       data-testid="calc-total-price"
@@ -344,7 +373,7 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
                   <div className="grid grid-cols-2 gap-4 pt-2">
                     <div>
                       <p className="text-xs uppercase tracking-widest text-[#EFEAFD]/60">
-                        {locale === 'pt' ? 'Prazo Total' : 'Total Timeline'}
+                        {locale === 'pt' ? 'Prazo Estimado' : 'Est. Timeline'}
                       </p>
                       <p
                         data-testid="calc-total-weeks"
@@ -383,7 +412,7 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
                 onClick={handleRequestScope}
                 className="contact-button-surface w-full rounded-full text-[#0A0614] font-medium uppercase tracking-widest px-6 py-4 text-xs sm:text-sm whitespace-nowrap cursor-pointer transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
               >
-                {locale === 'pt' ? 'Solicitar Proposta' : 'Request Proposal'}
+                {locale === 'pt' ? 'Enviar Escopo' : 'Share Scope'}
               </button>
             </div>
           </div>
@@ -394,11 +423,11 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
             <div className="flex items-center gap-2.5 text-[#D4BFFF]">
               <Handshake className="w-5 h-5 shrink-0" aria-hidden="true" />
               <h3 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-[#EFEAFD]">
-                {ACCOUNTING_PARTNERSHIP.title[locale]}
+                {PORTFOLIO_PARTNERSHIP.title[locale]}
               </h3>
             </div>
             <p className="mt-2 text-sm sm:text-base font-light text-[#EFEAFD]/75 leading-relaxed">
-              {ACCOUNTING_PARTNERSHIP.description[locale]}
+              {PORTFOLIO_PARTNERSHIP.description[locale]}
             </p>
           </div>
 
@@ -407,13 +436,14 @@ export function ServicesSection({ locale, onRequestScopeQuote }: ServicesSection
             onClick={() =>
               onRequestScopeQuote(
                 locale === 'pt'
-                  ? 'Olá SousaDev, represento um escritório de contabilidade e gostaria de saber mais sobre o Programa de Parcerias SIFEN 2027 (Grupos 18 a 24 DNIT).'
-                  : 'Hi SousaDev, I represent an accounting firm and would like details on the SIFEN 2027 B2B Partnership Program.'
+                  ? 'Olá SousaDev, gostaria de conversar sobre parceria técnica, network ou arquitetura de um projeto.'
+                  : 'Hi SousaDev, I would like to discuss a technical partnership, networking, or project architecture.',
+                'Network / Parceria'
               )
             }
-            className="rounded-full border-2 border-[#EFEAFD]/60 text-[#EFEAFD] font-medium uppercase tracking-widest px-7 py-3 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:bg-[#D4BFFF] hover:border-[#D4BFFF] hover:text-[#0A0614]"
+            className="min-h-[44px] inline-flex items-center justify-center rounded-full border-2 border-[#EFEAFD]/60 text-[#EFEAFD] font-medium uppercase tracking-widest px-7 py-3 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:bg-[#D4BFFF] hover:border-[#D4BFFF] hover:text-[#0A0614]"
           >
-            {ACCOUNTING_PARTNERSHIP.cta[locale]}
+            {PORTFOLIO_PARTNERSHIP.cta[locale]}
           </button>
         </div>
       </div>

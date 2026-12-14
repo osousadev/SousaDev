@@ -29,6 +29,7 @@ export default function App() {
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isInboxOpen, setIsInboxOpen] = useState(false);
   const [contactPrefill, setContactPrefill] = useState('');
+  const [contactProjectType, setContactProjectType] = useState('');
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -39,8 +40,9 @@ export default function App() {
     }
   }, [locale]);
 
-  const handleOpenContact = (prefill = '') => {
+  const handleOpenContact = (prefill = '', projectType = '') => {
     setContactPrefill(prefill);
+    setContactProjectType(projectType);
     setIsContactOpen(true);
   };
 
@@ -56,13 +58,15 @@ export default function App() {
           onContactClick={() => handleOpenContact('')}
         />
         <AboutSection locale={locale} onContactClick={() => handleOpenContact('')} />
-        <ServicesSection
-          locale={locale}
-          onRequestScopeQuote={(prefilled) => handleOpenContact(prefilled)}
-        />
         <ProjectsSection
           locale={locale}
           onSelectProject={(project) => setSelectedProject(project)}
+        />
+        <ServicesSection
+          locale={locale}
+          onRequestScopeQuote={(prefilled, selectedType) =>
+            handleOpenContact(prefilled, selectedType)
+          }
         />
         <FooterSection
           locale={locale}
@@ -75,12 +79,17 @@ export default function App() {
           locale={locale}
           onClose={() => setSelectedProject(null)}
           onInquire={(projectName) => {
+            const matchedType = projectName.includes('Petroleiro')
+              ? 'Sistema Tributário & Adequação Fiscal (IBS/CBS · SIFEN)'
+              : projectName.includes('Nuvio')
+                ? 'Loja Online (Moda, Roupas & Varejo)'
+                : 'Plataforma Web & API Corporativa Sob Medida';
             setSelectedProject(null);
             const msg =
               locale === 'pt'
                 ? `Olá SousaDev, gostaria de conversar sobre um projeto inspirado em ${projectName}.`
                 : `Hi SousaDev, I'd like to discuss a project similar to ${projectName}.`;
-            handleOpenContact(msg);
+            handleOpenContact(msg, matchedType);
           }}
         />
 
@@ -88,6 +97,7 @@ export default function App() {
           isOpen={isContactOpen}
           locale={locale}
           initialMessage={contactPrefill}
+          initialProjectType={contactProjectType}
           onClose={() => setIsContactOpen(false)}
         />
 

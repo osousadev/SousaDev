@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-export type ProjectLogoVariant = 'nuvio' | 'inovamind';
+export type ProjectLogoVariant = 'nuvio' | 'inovamind' | 'petroleiro';
 
 export interface ProjectLogo3DProps {
   variant: ProjectLogoVariant;
@@ -348,6 +348,166 @@ function buildInovamindBrain(disposables: { dispose: () => void }[]): {
   return { group, flare };
 }
 
+function createEmeraldSurfaceTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0.0, '#00964B');
+    grad.addColorStop(0.5, '#008241');
+    grad.addColorStop(1.0, '#006834');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAnisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildPetroleiroEmblem(
+  maxAnisotropy: number,
+  disposables: { dispose: () => void }[]
+): { group: THREE.Group; topHoop: THREE.Mesh; botHoop: THREE.Mesh; accentBar: THREE.Mesh } {
+  const group = new THREE.Group();
+
+  // 1. Primary Silhouette: Sculpted 55-gallon drum body via LatheGeometry (no text)
+  const rBody = 0.62;
+  const rRecess = 0.56;
+  const halfH = 0.86;
+  const drumProfile = [
+    new THREE.Vector2(0.0, -halfH + 0.05),
+    new THREE.Vector2(rRecess, -halfH + 0.05),
+    new THREE.Vector2(rRecess, -halfH),
+    new THREE.Vector2(rBody, -halfH),
+    new THREE.Vector2(rBody + 0.015, -halfH + 0.04),
+    new THREE.Vector2(rBody, -halfH + 0.08),
+    new THREE.Vector2(rBody, halfH - 0.08),
+    new THREE.Vector2(rBody + 0.015, halfH - 0.04),
+    new THREE.Vector2(rBody, halfH),
+    new THREE.Vector2(rRecess, halfH),
+    new THREE.Vector2(rRecess, halfH - 0.05),
+    new THREE.Vector2(0.0, halfH - 0.05),
+  ];
+
+  const drumGeo = new THREE.LatheGeometry(drumProfile, 48);
+  const emeraldTex = createEmeraldSurfaceTexture(maxAnisotropy);
+  const drumMat = new THREE.MeshPhysicalMaterial({
+    map: emeraldTex,
+    emissive: new THREE.Color('#004A24'),
+    emissiveIntensity: 0.16,
+    metalness: 0.18,
+    roughness: 0.28,
+    clearcoat: 0.78,
+    clearcoatRoughness: 0.16,
+  });
+
+  const drumMesh = new THREE.Mesh(drumGeo, drumMat);
+  group.add(drumMesh);
+
+  // 2. Brushed Golden-Yellow Structural Material (hoops, chimes, bungs & brand accent)
+  const goldMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#F7C61D'),
+    emissive: new THREE.Color('#8A6200'),
+    emissiveIntensity: 0.14,
+    metalness: 0.68,
+    roughness: 0.22,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.18,
+  });
+
+  // Top & Bottom Structural Rolling Hoops
+  const hoopGeo = new THREE.TorusGeometry(rBody + 0.02, 0.042, 18, 56);
+  hoopGeo.rotateX(Math.PI / 2);
+
+  const topHoop = new THREE.Mesh(hoopGeo, goldMat);
+  topHoop.position.y = 0.28;
+  group.add(topHoop);
+
+  const botHoop = new THREE.Mesh(hoopGeo, goldMat);
+  botHoop.position.y = -0.28;
+  group.add(botHoop);
+
+  // 3. Top & Bottom Rolled Rim Chimes
+  const chimeGeo = new THREE.TorusGeometry(rBody - 0.01, 0.032, 16, 56);
+  chimeGeo.rotateX(Math.PI / 2);
+
+  const topChime = new THREE.Mesh(chimeGeo, goldMat);
+  topChime.position.y = halfH - 0.02;
+  group.add(topChime);
+
+  const botChime = new THREE.Mesh(chimeGeo, goldMat);
+  botChime.position.y = -halfH + 0.02;
+  group.add(botChime);
+
+  // 4. Recessed Dark Emerald Top Deck Disc + Machined Golden Bung Caps (2" & 3/4")
+  const deckGeo = new THREE.CylinderGeometry(rRecess - 0.01, rRecess - 0.01, 0.025, 48);
+  const deckMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#02381D'),
+    metalness: 0.45,
+    roughness: 0.42,
+  });
+  const topDeck = new THREE.Mesh(deckGeo, deckMat);
+  topDeck.position.y = halfH - 0.05;
+  group.add(topDeck);
+
+  const largeBungGeo = new THREE.CylinderGeometry(0.085, 0.095, 0.065, 24);
+  const largeBung = new THREE.Mesh(largeBungGeo, goldMat);
+  largeBung.position.set(0.24, halfH - 0.015, 0.18);
+  group.add(largeBung);
+
+  const smallBungGeo = new THREE.CylinderGeometry(0.052, 0.06, 0.055, 20);
+  const smallBung = new THREE.Mesh(smallBungGeo, goldMat);
+  smallBung.position.set(-0.26, halfH - 0.02, -0.14);
+  group.add(smallBung);
+
+  // 5. Concentric Swept Golden Accent Bar curving flush around the lower-front barrel belly (no text)
+  const arcShape = new THREE.Shape();
+  const rInner = rBody - 0.005;
+  const rOuter = rBody + 0.022;
+  const startA = Math.PI * 0.34;
+  const endA = Math.PI * 0.56;
+  arcShape.absarc(0, 0, rOuter, startA, endA, false);
+  arcShape.absarc(0, 0, rInner, endA, startA, true);
+  arcShape.closePath();
+
+  const accentGeo = new THREE.ExtrudeGeometry(arcShape, {
+    depth: 0.05,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.006,
+    bevelSegments: 2,
+    curveSegments: 24,
+  });
+  accentGeo.rotateX(Math.PI / 2);
+  const accentBar = new THREE.Mesh(accentGeo, goldMat);
+  accentBar.position.set(0, -0.53, 0);
+  group.add(accentBar);
+
+  // Tilted 3/4 isometric-style angle so both drum silhouette and top bung deck read cleanly
+  group.rotation.set(0.32, -0.38, -0.06);
+  group.scale.setScalar(0.96);
+
+  disposables.push(
+    drumGeo,
+    emeraldTex,
+    drumMat,
+    goldMat,
+    hoopGeo,
+    chimeGeo,
+    deckGeo,
+    deckMat,
+    largeBungGeo,
+    smallBungGeo,
+    accentGeo
+  );
+
+  return { group, topHoop, botHoop, accentBar };
+}
+
 export function ProjectLogo3D({ variant, className = '' }: ProjectLogo3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -420,16 +580,25 @@ export function ProjectLogo3D({ variant, className = '' }: ProjectLogo3DProps) {
 
     let nuvioOrb: THREE.Mesh | null = null;
     let brainFlare: THREE.Sprite | null = null;
+    let barrelTopHoop: THREE.Mesh | null = null;
+    let barrelBotHoop: THREE.Mesh | null = null;
+    let barrelAccent: THREE.Mesh | null = null;
     let subjectGroup: THREE.Group;
 
     if (variant === 'nuvio') {
       const built = buildNuvioLogo(maxAniso, disposables);
       subjectGroup = built.group;
       nuvioOrb = built.orb;
-    } else {
+    } else if (variant === 'inovamind') {
       const built = buildInovamindBrain(disposables);
       subjectGroup = built.group;
       brainFlare = built.flare;
+    } else {
+      const built = buildPetroleiroEmblem(maxAniso, disposables);
+      subjectGroup = built.group;
+      barrelTopHoop = built.topHoop;
+      barrelBotHoop = built.botHoop;
+      barrelAccent = built.accentBar;
     }
     rootGroup.add(subjectGroup);
 
@@ -581,6 +750,12 @@ export function ProjectLogo3D({ variant, className = '' }: ProjectLogo3DProps) {
       if (brainFlare) {
         const pulse = 1 + Math.sin(elapsed * 2.2) * 0.08 + hoverLift * 0.12;
         brainFlare.scale.set(1.55 * pulse, 1.35 * pulse, 1);
+      }
+      if (barrelTopHoop && barrelBotHoop && barrelAccent) {
+        const hoopScale = 1 + hoverLift * 0.04;
+        barrelTopHoop.scale.setScalar(hoopScale);
+        barrelBotHoop.scale.setScalar(hoopScale);
+        barrelAccent.scale.setScalar(1 + hoverLift * 0.025);
       }
 
       renderer.render(scene, camera);

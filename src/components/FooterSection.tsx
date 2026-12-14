@@ -22,16 +22,16 @@ export function FooterSection({ locale, onContactClick, onOpenInbox }: FooterSec
           </span>
           <p className="text-xs sm:text-sm font-light text-[#EFEAFD]/65">
             {locale === 'pt'
-              ? 'Engenharia de Software Full-Stack · Brasil & Paraguai · Sistemas Web, CRM & SIFEN 2027'
-              : 'Full-Stack Software Engineering · Brazil & Paraguay · Web Systems, CRM & SIFEN 2027'}
+              ? 'Engenharia de Software Full-Stack · Sistemas Corporativos, ERP, Fiscal & Web'
+              : 'Full-Stack Software Engineering · Enterprise Systems, ERP, Tax & Web'}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-normal text-[#EFEAFD]/85">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-normal text-[#EFEAFD]/85">
           <button
             type="button"
             onClick={onContactClick}
-            className="inline-flex items-center gap-2 hover:text-[#D4BFFF] transition-colors whitespace-nowrap cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 hover:text-[#D4BFFF] transition-colors whitespace-nowrap cursor-pointer"
           >
             <ShieldCheck className="w-4 h-4 text-[#9D8FD6]" aria-hidden="true" />
             <span>{locale === 'pt' ? 'Contato Protegido' : 'Protected Contact'}</span>
@@ -41,7 +41,7 @@ export function FooterSection({ locale, onContactClick, onOpenInbox }: FooterSec
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="inline-flex items-center gap-2 hover:text-[#D4BFFF] transition-colors whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center gap-2 hover:text-[#D4BFFF] transition-colors whitespace-nowrap"
             >
               <Github className="w-4 h-4 text-[#9D8FD6]" aria-hidden="true" />
               <span>GitHub</span>
@@ -52,7 +52,7 @@ export function FooterSection({ locale, onContactClick, onOpenInbox }: FooterSec
               href={linkedinUrl}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="inline-flex items-center gap-2 hover:text-[#D4BFFF] transition-colors whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center gap-2 hover:text-[#D4BFFF] transition-colors whitespace-nowrap"
             >
               <Linkedin className="w-4 h-4 text-[#9D8FD6]" aria-hidden="true" />
               <span>LinkedIn</span>
@@ -63,7 +63,7 @@ export function FooterSection({ locale, onContactClick, onOpenInbox }: FooterSec
               href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="inline-flex items-center gap-2 hover:text-[#D4BFFF] transition-colors whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center gap-2 hover:text-[#D4BFFF] transition-colors whitespace-nowrap"
             >
               <Instagram className="w-4 h-4 text-[#9D8FD6]" aria-hidden="true" />
               <span>Instagram</span>
@@ -72,14 +72,14 @@ export function FooterSection({ locale, onContactClick, onOpenInbox }: FooterSec
           <button
             type="button"
             onClick={onContactClick}
-            className="text-xs uppercase tracking-widest text-[#D4BFFF] underline underline-offset-4 cursor-pointer hover:opacity-80 whitespace-nowrap"
+            className="min-h-[44px] inline-flex items-center text-xs uppercase tracking-widest text-[#D4BFFF] underline underline-offset-4 cursor-pointer hover:opacity-80 whitespace-nowrap"
           >
             {locale === 'pt' ? 'Abrir Formulário' : 'Open Inquiry Form'}
           </button>
           <button
             type="button"
             onClick={onOpenInbox}
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-[#EFEAFD]/60 hover:text-[#D4BFFF] cursor-pointer whitespace-nowrap"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-[#EFEAFD]/60 hover:text-[#D4BFFF] cursor-pointer whitespace-nowrap"
           >
             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{locale === 'pt' ? 'Propostas' : 'Inbox'}</span>

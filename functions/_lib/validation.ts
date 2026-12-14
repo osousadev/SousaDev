@@ -1,12 +1,17 @@
 export const ALLOWED_PROJECT_TYPES = new Set<string>([
+  'Landing Pages de Alta Conversão',
   'Site Corporativo & Institucional',
-  'Combo DNIT/SIFEN + Loja Transfronteriza',
-  'E-commerce com Pix, Cartão & Bancard',
-  'CRM WhatsApp · Identidade NUVIO',
-  'CRM WhatsApp · Marca Própria',
-  'Plataforma Web & Sistema Sob Medida',
+  'Site de Vendas para Loja de Carros',
+  'Loja Online (Moda, Roupas & Varejo)',
+  'Sistema de Orçamentos & Propostas',
+  'Sistema de Ponto Eletrônico (Apenas Ponto)',
+  'Sistema de Controle de Escalas (Apenas Escala)',
+  'CRM WhatsApp & Atendimento (Marca Própria)',
+  'Sistema Tributário & Adequação Fiscal (IBS/CBS · SIFEN)',
+  'ERP Próprio Modular (Estoque, Financeiro & Vendas)',
+  'Plataforma Web & API Corporativa Sob Medida',
   'Aplicativo Móvel iOS & Android',
-  'Parcerias Contábeis SIFEN 2027',
+  'Consultoria & Arquitetura de Software',
   'Network / Parceria',
 ]);
 

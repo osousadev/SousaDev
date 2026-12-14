@@ -5,10 +5,12 @@ export interface LocalizedText {
   en: string;
 }
 
+export type ServiceCategory = 'all' | 'web' | 'systems' | 'enterprise';
+
 export interface SolutionPlan {
   id: string;
   number: string;
-  featured?: boolean;
+  category: Exclude<ServiceCategory, 'all'>;
   title: LocalizedText;
   description: LocalizedText;
   usdPrice: number;
@@ -26,13 +28,15 @@ export interface ScopeAddonModule {
   note?: LocalizedText;
 }
 
+export type MaybeLocalized = string | LocalizedText;
+
 export interface ProjectVisualSlot {
   type: 'logo3d' | 'architecture';
-  logoVariant?: 'nuvio' | 'inovamind';
+  logoVariant?: 'nuvio' | 'inovamind' | 'petroleiro';
   alt: string;
-  title?: string;
-  subtitle?: string;
-  rows?: { label: string; value: string }[];
+  title?: MaybeLocalized;
+  subtitle?: MaybeLocalized;
+  rows?: { label: MaybeLocalized; value: MaybeLocalized }[];
 }
 
 export interface ProjectItem {
@@ -71,143 +75,249 @@ export const ABOUT_CONTENT = {
       en: "I'm driven by continuous learning and the challenge of turning complex problems into efficient technological solutions. My goal is to grow as a software engineer while contributing to meaningful projects and delivering real value through technology.",
     },
   ],
-  stack: ['Java', 'Spring Boot', 'TypeScript', 'Angular', 'React', 'SQL & Cloud'],
+  stack: ['Java 21', 'Spring Boot', 'TypeScript', 'Angular', 'React', 'SQL & Cloud'],
 };
 
 export const SOLUTIONS_LIST: SolutionPlan[] = [
   {
     id: 'plan-01',
     number: '01',
+    category: 'web',
+    title: {
+      pt: 'Landing Pages de Alta Conversão',
+      en: 'High-Converting Landing Pages',
+    },
+    description: {
+      pt: 'Páginas rápidas em React e TypeScript para lançamentos, captação de leads, serviços locais ou campanhas pagas, com SEO técnico, rastreamento e botão direto para WhatsApp.',
+      en: 'Fast React & TypeScript pages built for launches, lead capture, local services, and paid campaigns with technical SEO, analytics tracking, and direct WhatsApp routing.',
+    },
+    usdPrice: 260,
+    weeks: 1,
+    maintenanceLabel: {
+      pt: 'Suporte opcional',
+      en: 'Optional support',
+    },
+    maintenanceUsd: 29,
+  },
+  {
+    id: 'plan-02',
+    number: '02',
+    category: 'web',
     title: {
       pt: 'Site Corporativo & Institucional',
       en: 'Corporate & Institutional Website',
     },
     description: {
-      pt: 'Site multipágina em React, formulário integrado ao WhatsApp comercial, SEO técnico local, SSL e painel de atualização de conteúdo.',
-      en: 'Multi-page React website with commercial WhatsApp form integration, local technical SEO, SSL certificate, and content management panel.',
+      pt: 'Presença profissional multipágina para empresas, escritórios e consultorias com arquitetura responsiva, formulários protegidos, SEO local e painel simples de edição.',
+      en: 'Multi-page digital presence for companies, offices, and consultancies featuring responsive layout, shielded contact flows, local SEO, and easy content updates.',
     },
-    usdPrice: 2690,
-    weeks: 3,
+    usdPrice: 420,
+    weeks: 2,
     maintenanceLabel: {
       pt: 'Manutenção opcional',
       en: 'Optional maintenance',
     },
-    maintenanceUsd: 150,
-  },
-  {
-    id: 'plan-02',
-    number: '02',
-    featured: true,
-    title: {
-      pt: 'Combo Adequação DNIT/SIFEN + Loja Transfronteriza',
-      en: 'DNIT/SIFEN Compliance Combo + Cross-Border Store',
-    },
-    description: {
-      pt: 'Solução completa para importadoras e comércios do Paraguai venderem para o Brasil dentro das normas DNIT/SIFEN 2027. Já inclui no pacote: Loja Virtual bilíngue (PT/ES), Gateway Pix + Bancard + Cartões e módulo fiscal NF-e / SIFEN, além de painel de estoque e roteamento de pedidos via WhatsApp.',
-      en: 'Complete solution for Paraguayan importers and retailers selling to Brazil under DNIT/SIFEN 2027 standards. Includes bilingual online store (PT/ES), Pix + Bancard + Card gateway, NF-e / SIFEN tax module, inventory dashboard, and WhatsApp order routing.',
-    },
-    usdPrice: 8900,
-    weeks: 4,
-    maintenanceLabel: {
-      pt: 'Manutenção e suporte fiscal',
-      en: 'Maintenance & tax support',
-    },
-    maintenanceUsd: 490,
+    maintenanceUsd: 45,
   },
   {
     id: 'plan-03',
     number: '03',
+    category: 'web',
     title: {
-      pt: 'E-commerce com Pix, Cartão & Bancard',
-      en: 'E-commerce with Pix, Card & Bancard',
+      pt: 'Site de Vendas para Loja de Carros',
+      en: 'Car Dealership & Auto Sales Portal',
     },
     description: {
-      pt: 'Loja online completa para varejo e atacado com variações de catálogo, listas B2B/B2C, checkout local (Pix, cartões, Bancard/Pagopar), cupons e notificações automáticas por WhatsApp e e-mail.',
-      en: 'Complete retail and wholesale online store featuring catalog variants, B2B/B2C price lists, local checkout (Pix, cards, Bancard/Pagopar), coupons, and automated WhatsApp & email alerts.',
+      pt: 'Catálogo automotivo com busca avançada por marca, ano, km e faixa de preço, galeria de fotos, ficha técnica completa, simulador de parcelas e envio direto de proposta no WhatsApp.',
+      en: 'Automotive inventory showcase with multi-filter search by make, year, mileage, and price, full spec sheets, financing estimator, and direct WhatsApp buyer leads.',
     },
-    usdPrice: 5490,
-    weeks: 5,
-    maintenanceLabel: {
-      pt: 'Manutenção opcional',
-      en: 'Optional maintenance',
-    },
-    maintenanceUsd: 490,
-  },
-  {
-    id: 'plan-04',
-    number: '04',
-    title: {
-      pt: 'CRM WhatsApp · Identidade NUVIO',
-      en: 'WhatsApp CRM · NUVIO Edition',
-    },
-    description: {
-      pt: 'CRM completo sob interface padrão NUVIO sem taxa por usuário: inbox unificado de WhatsApp (API oficial Meta ou QR), funil Kanban, ficha 360°, catálogo, agenda Google, IA (BYOK), financeiro gerencial, propostas PDF e rastreamento UTM.',
-      en: 'Full CRM on the standard NUVIO interface with zero per-user fees: unified WhatsApp inbox (official Meta API or QR), Kanban funnel, 360° profile, catalog, Google Calendar sync, AI (BYOK), financial ledger, PDF proposals, and UTM tracking.',
-    },
-    usdPrice: 1590,
-    weeks: 1,
-    maintenanceLabel: {
-      pt: 'Manutenção opcional',
-      en: 'Optional maintenance',
-    },
-    maintenanceUsd: 329,
-  },
-  {
-    id: 'plan-05',
-    number: '05',
-    title: {
-      pt: 'CRM WhatsApp · Identidade do Cliente (Marca Própria)',
-      en: 'WhatsApp CRM · White-Label Client Brand',
-    },
-    description: {
-      pt: 'Mesmo conjunto completo de recursos do CRM WhatsApp, porém 100% personalizado com logotipo, paleta de cores, domínio próprio e propostas/contratos PDF com o timbre da empresa cliente em nuvem dedicada.',
-      en: 'The complete WhatsApp CRM feature set, 100% customized with your logo, color palette, custom domain, and branded PDF proposals/contracts hosted on dedicated cloud infrastructure.',
-    },
-    usdPrice: 2950,
+    usdPrice: 590,
     weeks: 3,
     maintenanceLabel: {
       pt: 'Manutenção opcional',
       en: 'Optional maintenance',
     },
-    maintenanceUsd: 389,
+    maintenanceUsd: 55,
   },
   {
-    id: 'plan-06',
-    number: '06',
+    id: 'plan-04',
+    number: '04',
+    category: 'web',
     title: {
-      pt: 'Plataforma Web & Sistema Sob Medida',
-      en: 'Custom Web Platform & Enterprise System',
+      pt: 'Loja Online (Moda, Roupas & Varejo)',
+      en: 'Online Store (Fashion, Apparel & Retail)',
     },
     description: {
-      pt: 'Portais de clientes, sistemas de agendamento e automações internas com controle de permissões e auditoria, banco relacional com backups diários, relatórios exportáveis e integrações via API.',
-      en: 'Client portals, scheduling platforms, and internal automations with role-based permissions and audit trails, relational database with daily backups, exportable reports, and API integrations.',
+      pt: 'E-commerce completo para roupas, acessórios e varejo com grade de tamanhos e cores, controle de estoque, cupons, cálculo de frete e checkout via Pix, cartão ou Bancard.',
+      en: 'Full e-commerce for clothing, accessories, and retail with size/color matrix variants, inventory tracking, promo codes, shipping rules, and Pix, card, or Bancard checkout.',
     },
-    usdPrice: 19500,
-    weeks: 10,
+    usdPrice: 790,
+    weeks: 4,
     maintenanceLabel: {
       pt: 'Manutenção opcional',
       en: 'Optional maintenance',
     },
-    maintenanceUsd: 1190,
+    maintenanceUsd: 85,
+  },
+  {
+    id: 'plan-05',
+    number: '05',
+    category: 'systems',
+    title: {
+      pt: 'Sistema de Orçamentos & Propostas',
+      en: 'Quoting & Commercial Proposal System',
+    },
+    description: {
+      pt: 'Aplicação focada em montagem rápida de orçamentos, composição de custos, tabelas de desconto, histórico de revisões, aprovação online do cliente e geração de PDF timbrado.',
+      en: 'Dedicated quoting software with cost breakdown, discount rules, versioned proposal history, online client sign-off, and branded PDF document exports.',
+    },
+    usdPrice: 680,
+    weeks: 3,
+    maintenanceLabel: {
+      pt: 'Manutenção opcional',
+      en: 'Optional maintenance',
+    },
+    maintenanceUsd: 60,
+  },
+  {
+    id: 'plan-06',
+    number: '06',
+    category: 'systems',
+    title: {
+      pt: 'Sistema de Ponto Eletrônico (Apenas Ponto)',
+      en: 'Time & Attendance Tracker (Standalone)',
+    },
+    description: {
+      pt: 'Módulo exclusivo para registro e apuração de ponto: marcação web/mobile com validação de horário e IP/localização, banco de horas, justificativas e espelho mensal exportável.',
+      en: 'Standalone time-clock module built for accurate attendance logs: timestamped check-in/out with IP/geo rules, overtime bank, absence notes, and payroll-ready exports.',
+    },
+    usdPrice: 520,
+    weeks: 2,
+    maintenanceLabel: {
+      pt: 'Manutenção opcional',
+      en: 'Optional maintenance',
+    },
+    maintenanceUsd: 49,
   },
   {
     id: 'plan-07',
     number: '07',
+    category: 'systems',
     title: {
-      pt: 'Aplicativo Móvel iOS & Android (Sob consulta)',
-      en: 'iOS & Android Mobile App (On Request)',
+      pt: 'Sistema de Controle de Escalas (Apenas Escala)',
+      en: 'Shift & Roster Scheduler (Standalone)',
     },
     description: {
-      pt: 'Aplicativo híbrido publicado na App Store e Google Play com autenticação segura, notificações push e operação offline parcial.',
-      en: 'Hybrid mobile application published on the App Store and Google Play with secure authentication, push notifications, and partial offline operation.',
+      pt: 'Ferramenta dedicada somente à gestão de escalas (5x2, 6x1, 12x36 e plantões), com bloqueio de conflitos, trocas de turno, feriados, cobertura por setor e visão semanal da equipe.',
+      en: 'Focused shift-scheduling tool (5x2, 6x1, 12x36, on-call rotations) featuring conflict prevention, shift swap approvals, holiday calendars, and team coverage views.',
     },
-    usdPrice: 16500,
+    usdPrice: 540,
+    weeks: 2,
+    maintenanceLabel: {
+      pt: 'Manutenção opcional',
+      en: 'Optional maintenance',
+    },
+    maintenanceUsd: 49,
+  },
+  {
+    id: 'plan-08',
+    number: '08',
+    category: 'systems',
+    title: {
+      pt: 'CRM WhatsApp & Atendimento (Marca Própria)',
+      en: 'White-Label WhatsApp CRM & Inbox',
+    },
+    description: {
+      pt: 'Painel de atendimento com identidade visual e domínio próprios, funil Kanban de oportunidades, ficha completa de contatos, catálogo de itens e respostas rápidas sem taxa por usuário.',
+      en: 'Custom-branded support and sales workspace with your own domain, Kanban deal pipeline, contact profiles, item catalog, and quick replies without per-seat fees.',
+    },
+    usdPrice: 450,
+    weeks: 2,
+    maintenanceLabel: {
+      pt: 'Manutenção opcional',
+      en: 'Optional maintenance',
+    },
+    maintenanceUsd: 55,
+  },
+  {
+    id: 'plan-09',
+    number: '09',
+    category: 'enterprise',
+    title: {
+      pt: 'Sistema Tributário & Adequação Fiscal (IBS/CBS · SIFEN)',
+      en: 'Tax Engine & Fiscal Compliance (IBS/CBS · SIFEN)',
+    },
+    description: {
+      pt: 'Motor de cálculo tributário e integração fiscal eletrônica (Reforma Tributária IBS/CBS, NF-e ou DNIT/SIFEN) com precisão decimal, regras por NCM/CFOP, XMLs e trilha de auditoria.',
+      en: 'Fiscal calculation engine and e-invoicing integration (Tax Reform IBS/CBS, NF-e, or DNIT/SIFEN) with exact decimal precision, tax rule matrices, XML handling, and audit trails.',
+    },
+    usdPrice: 1490,
+    weeks: 4,
+    maintenanceLabel: {
+      pt: 'Suporte fiscal opcional',
+      en: 'Optional tax support',
+    },
+    maintenanceUsd: 95,
+  },
+  {
+    id: 'plan-10',
+    number: '10',
+    category: 'enterprise',
+    title: {
+      pt: 'ERP Próprio Modular (Estoque, Financeiro & Vendas)',
+      en: 'Custom Modular ERP (Inventory, Finance & Sales)',
+    },
+    description: {
+      pt: 'Sistema de gestão próprio construído em Java/Spring Boot e React/Angular: compras, estoque multidepósito, contas a pagar/receber, fluxo de caixa, faturamento e perfis de acesso.',
+      en: 'Tailored internal ERP engineered with Java/Spring Boot and React/Angular covering purchasing, multi-warehouse stock, AP/AR ledger, cash flow, billing, and role permissions.',
+    },
+    usdPrice: 2150,
+    weeks: 6,
+    maintenanceLabel: {
+      pt: 'Manutenção opcional',
+      en: 'Optional maintenance',
+    },
+    maintenanceUsd: 135,
+  },
+  {
+    id: 'plan-11',
+    number: '11',
+    category: 'enterprise',
+    title: {
+      pt: 'Plataforma Web & API Corporativa Sob Medida',
+      en: 'Custom Web Platform & Enterprise API',
+    },
+    description: {
+      pt: 'Portais de RH, sistemas internos de operação e APIs REST em arquitetura limpa com banco relacional, backups automáticos, relatórios gerenciais e integração com serviços terceiros.',
+      en: 'HR portals, operational dashboards, and clean-architecture REST APIs backed by relational SQL databases, automated backups, reporting, and third-party integrations.',
+    },
+    usdPrice: 2690,
     weeks: 8,
     maintenanceLabel: {
       pt: 'Manutenção opcional',
       en: 'Optional maintenance',
     },
-    maintenanceUsd: 890,
+    maintenanceUsd: 165,
+  },
+  {
+    id: 'plan-12',
+    number: '12',
+    category: 'enterprise',
+    title: {
+      pt: 'Aplicativo Móvel iOS & Android',
+      en: 'iOS & Android Mobile App',
+    },
+    description: {
+      pt: 'Aplicativo publicado na App Store e Google Play para operação em campo, pedidos ou clientes, com autenticação segura, notificações push e sincronização com API própria.',
+      en: 'Cross-platform app published to App Store and Google Play for field ops, orders, or customer self-service with secure auth, push notifications, and custom API sync.',
+    },
+    usdPrice: 2400,
+    weeks: 7,
+    maintenanceLabel: {
+      pt: 'Manutenção opcional',
+      en: 'Optional maintenance',
+    },
+    maintenanceUsd: 140,
   },
 ];
 
@@ -215,85 +325,80 @@ export const SCOPE_ADDONS: ScopeAddonModule[] = [
   {
     id: 'nfe-sifen',
     title: {
-      pt: 'Integração Nota Fiscal Eletrônica (NF-e / SIFEN)',
-      en: 'Electronic Invoicing Integration (NF-e / SIFEN)',
+      pt: 'Módulo Fiscal & Regras Tributárias (NF-e / IBS-CBS / SIFEN)',
+      en: 'Fiscal & Tax Rules Module (NF-e / IBS-CBS / SIFEN)',
     },
-    usdPrice: 2990,
+    usdPrice: 490,
     extraWeeks: 1,
   },
   {
     id: 'payment-gateway',
     title: {
-      pt: 'Gateway de Pagamento (Pix, Bancard & Cartão)',
-      en: 'Payment Gateway (Pix, Bancard & Card)',
+      pt: 'Checkout Pix, Cartão & Bancard',
+      en: 'Pix, Card & Bancard Checkout',
     },
-    usdPrice: 2490,
-    extraWeeks: 1,
-  },
-  {
-    id: 'bilingual-pt-es',
-    title: {
-      pt: 'Estrutura Bilíngue (Português & Espanhol)',
-      en: 'Bilingual Architecture (Portuguese & Spanish)',
-    },
-    usdPrice: 1590,
+    usdPrice: 290,
     extraWeeks: 1,
   },
   {
     id: 'erp-sync',
     title: {
-      pt: 'Sincronização Bidirecional com ERP & Estoque',
-      en: 'Bidirectional ERP & Inventory Sync',
+      pt: 'Integração com ERP, Estoque & Webhooks',
+      en: 'ERP, Inventory & Webhook Sync',
     },
-    usdPrice: 3790,
-    extraWeeks: 2,
+    usdPrice: 450,
+    extraWeeks: 1,
   },
   {
     id: 'whatsapp-crm-routing',
     title: {
-      pt: 'Roteamento WhatsApp Business & CRM',
-      en: 'WhatsApp Business Routing & CRM',
+      pt: 'Roteamento de Leads & Alertas no WhatsApp',
+      en: 'WhatsApp Lead Routing & Alerts',
     },
-    usdPrice: 1590,
+    usdPrice: 240,
     extraWeeks: 1,
   },
   {
-    id: 'crm-white-label-combo2',
+    id: 'bilingual-pt-es',
     title: {
-      pt: 'CRM WhatsApp Marca Própria',
-      en: 'White-Label WhatsApp CRM',
+      pt: 'Suporte Multi-idiomas (PT / EN / ES)',
+      en: 'Multi-Language Support (PT / EN / ES)',
     },
-    note: {
-      pt: 'Adicional exclusivo do Combo #02',
-      en: 'Exclusive add-on for Combo #02',
-    },
-    usdPrice: 2950,
+    usdPrice: 220,
     extraWeeks: 1,
-    onlyForPlanId: 'plan-02',
+  },
+  {
+    id: 'pdf-audit-reports',
+    title: {
+      pt: 'Relatórios Gerenciais em PDF/Excel & Auditoria',
+      en: 'PDF/Excel Reports & Audit Trail',
+    },
+    usdPrice: 260,
+    extraWeeks: 1,
   },
   {
     id: 'seo-google-shopping',
     title: {
-      pt: 'Pacote SEO Local & Google Shopping',
-      en: 'Local SEO & Google Shopping Pack',
+      pt: 'Pacote SEO Técnico, Performance & Analytics',
+      en: 'Technical SEO, Performance & Analytics Pack',
     },
-    usdPrice: 1290,
+    usdPrice: 180,
     extraWeeks: 0,
   },
 ];
 
-export const ACCOUNTING_PARTNERSHIP = {
+export const PORTFOLIO_PARTNERSHIP = {
   title: {
-    pt: 'Parcerias Contábeis (SIFEN 2027)',
-    en: 'Accounting Partnerships (SIFEN 2027)',
+    pt: 'Projetos Sob Demanda, Network & Parcerias Técnicas',
+    en: 'Custom Engineering, Networking & Technical Partnerships',
   },
   description: {
-    pt: 'Programa B2B para escritórios de contabilidade no Paraguai (Grupos 18 a 24 da DNIT), entregando a plataforma implantada e arquivos XML certificados com 15% a 20% de comissão por indicação fechada.',
-    en: 'B2B partner program for accounting firms in Paraguay (DNIT Groups 18 to 24), delivering the deployed platform and certified XML files with 15% to 20% commission per closed referral.',
+    pt: 'Os valores acima servem como referência transparente de mercado baseada em projetos reais. Aberto a parcerias técnicas, freelas full-stack (Java, Spring Boot, TypeScript, Angular e React) e consultoria em sistemas fiscais ou corporativos.',
+    en: 'The ranges above serve as a transparent market reference based on real delivered software. Open to technical partnerships, full-stack contracts (Java, Spring Boot, TypeScript, Angular, React), and fiscal or enterprise architecture consulting.',
   },
   cta: {
-    pt: 'Falar sobre Parceria',
-    en: 'Discuss Partnership',
+    pt: 'Conversar sobre Projeto',
+    en: 'Discuss a Project',
   },
 };
 
@@ -323,12 +428,15 @@ export const PROJECTS_LIST: ProjectItem[] = [
         type: 'architecture',
         alt: 'Nuvio Digital Group system architecture overview',
         title: 'NUVIO CORE STACK',
-        subtitle: 'Cross-border web & omnichannel platform',
+        subtitle: {
+          pt: 'Plataforma web transfronteiriça & omnichannel',
+          en: 'Cross-border web & omnichannel platform',
+        },
         rows: [
           { label: 'Frontend', value: 'React · TypeScript · Tailwind' },
-          { label: 'Compliance', value: 'DNIT / SIFEN 2027 + NF-e' },
-          { label: 'Payments', value: 'Pix · Bancard · Multi-Currency' },
-          { label: 'Domain', value: 'nuviodigitalgroup.com' },
+          { label: { pt: 'Fiscal', en: 'Compliance' }, value: 'DNIT / SIFEN 2027 + NF-e' },
+          { label: { pt: 'Pagamentos', en: 'Payments' }, value: 'Pix · Bancard · Multi-Currency' },
+          { label: { pt: 'Domínio', en: 'Domain' }, value: 'nuviodigitalgroup.com' },
         ],
       },
     ],
@@ -358,10 +466,13 @@ export const PROJECTS_LIST: ProjectItem[] = [
         type: 'architecture',
         alt: 'InovaMind platform capabilities breakdown',
         title: 'INOVAMIND ARCHITECTURE',
-        subtitle: 'High-conversion HR consultancy web app',
+        subtitle: {
+          pt: 'Aplicação web para consultoria de RH',
+          en: 'High-conversion HR consultancy web app',
+        },
         rows: [
           { label: 'Frontend', value: 'TypeScript · Responsive UI' },
-          { label: 'Products', value: 'Kit RH Start · InovaPass · LDR' },
+          { label: { pt: 'Produtos', en: 'Products' }, value: 'Kit RH Start · InovaPass · LDR' },
           { label: 'Delivery', value: 'Cloudflare Pages Edge CDN' },
           { label: 'Live URL', value: 'inovamind.pages.dev' },
         ],
@@ -371,38 +482,96 @@ export const PROJECTS_LIST: ProjectItem[] = [
   {
     number: '03',
     category: { pt: 'Sistema Corporativo', en: 'Enterprise System' },
-    name: 'Sistema Petroleiro · Reforma Tributária',
+    name: 'Sistema Petroleiro · Orçamentos & Fiscal',
     summary: {
-      pt: 'Adequação completa de sistema corporativo de orçamentos do setor petroleiro às novas regras da Reforma Tributária, garantindo precisão fiscal no cálculo de alíquotas, cenários e trilhas de auditoria.',
-      en: 'Full adaptation of an enterprise oil & gas budgeting system to Brazil Tax Reform rules, ensuring fiscal precision across multi-tier tax calculations, scenario modeling, and audit logs.',
+      pt: 'Atualização completa do sistema corporativo de orçamentos do setor petroleiro com migração de Java 11 para Java 21 LTS + Spring, adequação integral às regras da Reforma Tributária (IBS/CBS) e caderno de validação técnica documentada ponta a ponta.',
+      en: 'End-to-end modernization of an enterprise oil & gas quoting platform upgrading from Java 11 to Java 21 LTS + Spring, full Brazil Tax Reform (IBS/CBS) calculation compliance, and documented technical QA validation.',
     },
     year: '2026',
     deliverables: [
-      { pt: 'Java & Spring Boot', en: 'Java & Spring Boot' },
-      { pt: 'Motor de Cálculo Fiscal', en: 'Fiscal Calculation Engine' },
-      { pt: 'Auditoria & Relatórios', en: 'Audit & Reporting' },
+      { pt: 'Upgrade Java 11 → 21 & Spring', en: 'Java 11 → 21 & Spring Upgrade' },
+      { pt: 'Reforma Tributária (IBS/CBS)', en: 'Tax Reform (IBS/CBS)' },
+      { pt: 'Validação Técnica Documentada', en: 'Documented Technical QA' },
     ],
     visuals: [
       {
+        type: 'logo3d',
+        logoVariant: 'petroleiro',
+        alt: 'Interactive 3D emerald green and golden yellow petroleum barrel',
+      },
+      {
         type: 'architecture',
-        alt: 'Fiscal engine pipeline for oil and gas budgeting',
-        title: 'TAX REFORM ENGINE',
-        subtitle: 'Dual-regime validation & calculation',
+        alt: 'Java 11 to Java 21 Spring upgrade, tax reform engine, and documented QA validation',
+        title: {
+          pt: 'JAVA 21 · FISCAL · QA DOCUMENTADA',
+          en: 'JAVA 21 · TAX ENGINE · DOCUMENTED QA',
+        },
+        subtitle: {
+          pt: 'Upgrade de plataforma, Reforma Tributária e validação',
+          en: 'Runtime upgrade, IBS/CBS compliance & traced QA',
+        },
         rows: [
-          { label: 'Backend Core', value: 'Java · Spring Boot REST' },
-          { label: 'Precision', value: 'BigDecimal Tax Matrix' },
-          { label: 'Compliance', value: 'IBS / CBS Transition Rules' },
+          {
+            label: { pt: 'Upgrade Core', en: 'Core Upgrade' },
+            value: 'Java 11 → Java 21 LTS · Spring Boot',
+          },
+          {
+            label: { pt: 'Reforma Tributária', en: 'Tax Reform' },
+            value: 'IBS / CBS · BigDecimal Precision',
+          },
+          {
+            label: { pt: 'Validação Técnica', en: 'Technical QA' },
+            value: {
+              pt: 'Paridade Pré vs. Pós & Dossiê Documentado',
+              en: 'Pre vs. Post Parity & Signed QA Dossier',
+            },
+          },
+          {
+            label: 'Frontend & Audit',
+            value: 'Angular · TypeScript · Immutable Logs',
+          },
         ],
       },
       {
         type: 'architecture',
-        alt: 'Auditability and role-based governance metrics',
-        title: 'ENTERPRISE GOVERNANCE',
-        subtitle: 'Traceable budgeting & exports',
+        alt: 'Documented technical validation, parity checks and audit trail governance',
+        title: {
+          pt: 'CADERNO DE VALIDAÇÃO TÉCNICA',
+          en: 'DOCUMENTED VALIDATION DOSSIER',
+        },
+        subtitle: {
+          pt: 'Homologação rastreável, paridade de cálculo e auditoria',
+          en: 'Traceable QA evidence, calculation parity & governance',
+        },
         rows: [
-          { label: 'Persistence', value: 'Relational SQL + Backups' },
-          { label: 'Audit Trail', value: 'Immutable Budget Revisions' },
-          { label: 'Frontend', value: 'Angular · TypeScript' },
+          {
+            label: { pt: 'Paridade', en: 'Parity Check' },
+            value: {
+              pt: 'Comparativo Orçamentos Pré vs. Pós-Migração',
+              en: 'Pre vs. Post Migration Quote Parity',
+            },
+          },
+          {
+            label: { pt: 'Testes & QA', en: 'QA Suite' },
+            value: {
+              pt: 'Regressão Automatizada & Testes Integrados',
+              en: 'Automated Regression & Integration Tests',
+            },
+          },
+          {
+            label: { pt: 'Documentação', en: 'Documentation' },
+            value: {
+              pt: 'Caderno Técnico & Evidências de Homologação',
+              en: 'Technical Validation Dossier & Sign-Off',
+            },
+          },
+          {
+            label: { pt: 'Auditoria', en: 'Audit Trail' },
+            value: {
+              pt: 'Histórico Imutável & Logs de Revisão',
+              en: 'Immutable Budget Revisions & Logs',
+            },
+          },
         ],
       },
     ],

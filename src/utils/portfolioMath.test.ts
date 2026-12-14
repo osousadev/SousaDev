@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCOPE_ADDONS, SOLUTIONS_LIST } from '../data/portfolioData';
+import { PROJECTS_LIST, SCOPE_ADDONS, SOLUTIONS_LIST } from '../data/portfolioData';
 import {
   computeCharOpacityRange,
   computeMagnetDelta,
@@ -39,40 +39,42 @@ test('computeStickyCardTargetScale calculates progressive depth scale', () => {
   assert.equal(computeStickyCardTargetScale(2, 3), 1);
 });
 
-test('scope calculator enforces Combo #02 exclusivity and sums USD, weeks, and maintenance', () => {
-  const plan01 = SOLUTIONS_LIST[0];
-  const plan02 = SOLUTIONS_LIST[1];
-  const comboOnlyAddon = SCOPE_ADDONS.find((m) => m.id === 'crm-white-label-combo2')!;
-  assert.equal(isAddonEligibleForPlan(comboOnlyAddon, plan01.id), false);
-  assert.equal(isAddonEligibleForPlan(comboOnlyAddon, plan02.id), true);
+test('SOLUTIONS_LIST contains 12 distinct non-duplicated services and realistic market pricing', () => {
+  assert.equal(SOLUTIONS_LIST.length, 12);
+  const ptTitles = new Set(SOLUTIONS_LIST.map((p) => p.title.pt));
+  const enTitles = new Set(SOLUTIONS_LIST.map((p) => p.title.en));
+  assert.equal(ptTitles.size, 12);
+  assert.equal(enTitles.size, 12);
 
-  // Selecting comboOnlyAddon while on plan01 must ignore it
+  const plan01 = SOLUTIONS_LIST[0]; // Landing Pages (US$ 260, 1w, US$ 29/mo)
+  const plan09 = SOLUTIONS_LIST[8]; // Sistema Tributário (US$ 1.490, 4w, US$ 95/mo)
+  assert.equal(isAddonEligibleForPlan(SCOPE_ADDONS[0], plan01.id), true);
+
   const summaryOnPlan01 = computeScopeSummary(
     plan01,
-    ['nfe-sifen', 'crm-white-label-combo2', 'seo-google-shopping'],
+    ['whatsapp-crm-routing', 'seo-google-shopping'],
     SCOPE_ADDONS,
     true
   );
-  assert.equal(summaryOnPlan01.totalUsd, 2690 + 2990 + 1290);
-  assert.equal(summaryOnPlan01.totalWeeks, 3 + 1 + 0);
-  assert.equal(summaryOnPlan01.monthlyUsd, 150);
-  assert.deepEqual(summaryOnPlan01.activeAddonIds, ['nfe-sifen', 'seo-google-shopping']);
+  assert.equal(summaryOnPlan01.totalUsd, 260 + 240 + 180);
+  assert.equal(summaryOnPlan01.totalWeeks, 1 + 1 + 0);
+  assert.equal(summaryOnPlan01.monthlyUsd, 29);
+  assert.deepEqual(summaryOnPlan01.activeAddonIds, ['whatsapp-crm-routing', 'seo-google-shopping']);
 
-  // Selecting comboOnlyAddon while on plan02 includes it
-  const summaryOnPlan02 = computeScopeSummary(
-    plan02,
-    ['crm-white-label-combo2'],
+  const summaryOnPlan09 = computeScopeSummary(
+    plan09,
+    ['erp-sync', 'pdf-audit-reports'],
     SCOPE_ADDONS,
     false
   );
-  assert.equal(summaryOnPlan02.totalUsd, 8900 + 2950);
-  assert.equal(summaryOnPlan02.totalWeeks, 4 + 1);
-  assert.equal(summaryOnPlan02.monthlyUsd, 0);
+  assert.equal(summaryOnPlan09.totalUsd, 1490 + 450 + 260);
+  assert.equal(summaryOnPlan09.totalWeeks, 4 + 1 + 1);
+  assert.equal(summaryOnPlan09.monthlyUsd, 0);
 });
 
 test('formatUsdPrice and formatWeeksLabel format accurately in PT and EN', () => {
-  assert.equal(formatUsdPrice(8900), 'US$ 8.900');
-  assert.equal(formatUsdPrice(1590), 'US$ 1.590');
+  assert.equal(formatUsdPrice(1490), 'US$ 1.490');
+  assert.equal(formatUsdPrice(260), 'US$ 260');
   assert.equal(formatWeeksLabel(1, 'pt'), '1 semana');
   assert.equal(formatWeeksLabel(4, 'en'), '4 weeks');
   assert.equal(formatWeeksLabel(0, 'pt'), 'sem acréscimo de prazo');
@@ -92,4 +94,20 @@ test('validateContactForm supports PT and EN validation messages', () => {
     'en'
   );
   assert.equal(okEn.valid, true);
+});
+
+test('Project 03 covers Java 11 to 21 + Spring upgrade, tax reform, documented QA, and 3D emblem', () => {
+  const petroleumProject = PROJECTS_LIST.find((p) => p.number === '03');
+  assert.ok(petroleumProject);
+  assert.match(petroleumProject.summary.pt, /Java 11 para Java 21/);
+  assert.match(petroleumProject.summary.pt, /Spring/);
+  assert.match(petroleumProject.summary.pt, /Reforma Tributária/);
+  assert.match(petroleumProject.summary.pt, /validação técnica documentada/i);
+  assert.match(petroleumProject.summary.en, /Java 11 to Java 21/);
+  assert.match(petroleumProject.summary.en, /Spring/);
+  assert.match(petroleumProject.summary.en, /Tax Reform/);
+  assert.match(petroleumProject.summary.en, /documented technical QA validation/i);
+  assert.equal(petroleumProject.visuals[0]?.type, 'logo3d');
+  assert.equal(petroleumProject.visuals[0]?.logoVariant, 'petroleiro');
+  assert.equal(petroleumProject.visuals.length, 3);
 });
