@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-export type ProjectLogoVariant = 'nuvio' | 'inovamind' | 'petroleiro';
+export type ProjectLogoVariant = 'nuvio' | 'inovamind' | 'petroleiro' | 'alergia';
 
 export interface ProjectLogo3DProps {
   variant: ProjectLogoVariant;
@@ -508,6 +508,126 @@ function buildPetroleiroEmblem(
   return { group, topHoop, botHoop, accentBar };
 }
 
+function buildAlergiaLogo(disposables: { dispose: () => void }[]): {
+  group: THREE.Group;
+  emeraldDot: THREE.Mesh;
+  leafMesh: THREE.Mesh;
+} {
+  const group = new THREE.Group();
+  const offsetX = -0.22;
+
+  // 1. Primary Silhouette: Geometric lowercase 'a' with integrated leaf negative-space counter
+  const aShape = new THREE.Shape();
+  aShape.moveTo(0.0, 0.78);
+  aShape.bezierCurveTo(-0.44, 0.78, -0.78, 0.44, -0.78, 0.0);
+  aShape.bezierCurveTo(-0.78, -0.44, -0.46, -0.76, -0.04, -0.76);
+  aShape.quadraticCurveTo(0.16, -0.76, 0.25, -0.63);
+  aShape.quadraticCurveTo(0.29, -0.75, 0.40, -0.76);
+  aShape.lineTo(0.68, -0.76);
+  aShape.quadraticCurveTo(0.78, -0.76, 0.78, -0.66);
+  aShape.lineTo(0.78, 0.0);
+  aShape.bezierCurveTo(0.78, 0.44, 0.44, 0.78, 0.0, 0.78);
+
+  const leafHole = new THREE.Path();
+  leafHole.moveTo(-0.33, -0.31);
+  leafHole.bezierCurveTo(-0.45, 0.14, -0.10, 0.44, 0.35, 0.35);
+  leafHole.bezierCurveTo(0.43, -0.12, 0.08, -0.42, -0.33, -0.31);
+  aShape.holes.push(leafHole);
+
+  const aGeo = new THREE.ExtrudeGeometry(aShape, {
+    depth: 0.34,
+    bevelEnabled: true,
+    bevelThickness: 0.055,
+    bevelSize: 0.042,
+    bevelSegments: 5,
+    curveSegments: 36,
+  });
+  aGeo.translate(offsetX, 0, -0.17);
+
+  const navyMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#13223D'),
+    emissive: new THREE.Color('#0C1B36'),
+    emissiveIntensity: 0.28,
+    metalness: 0.32,
+    roughness: 0.20,
+    clearcoat: 0.92,
+    clearcoatRoughness: 0.12,
+  });
+  const aMesh = new THREE.Mesh(aGeo, navyMat);
+  group.add(aMesh);
+
+  // 2. Secondary Silhouette: Sculpted porcelain-white botanical leaf inlay framed inside the 'a'
+  const leafInlay = new THREE.Shape();
+  leafInlay.moveTo(-0.335, -0.315);
+  leafInlay.bezierCurveTo(0.08, -0.425, 0.435, -0.12, 0.355, 0.355);
+  leafInlay.bezierCurveTo(-0.10, 0.445, -0.455, 0.14, -0.335, -0.315);
+
+  const leafGeo = new THREE.ExtrudeGeometry(leafInlay, {
+    depth: 0.22,
+    bevelEnabled: true,
+    bevelThickness: 0.025,
+    bevelSize: 0.015,
+    bevelSegments: 3,
+    curveSegments: 32,
+  });
+  leafGeo.translate(offsetX, 0, -0.11);
+
+  const leafMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#F3F8F6'),
+    emissive: new THREE.Color('#CBE7DC'),
+    emissiveIntensity: 0.22,
+    metalness: 0.08,
+    roughness: 0.26,
+    clearcoat: 0.78,
+    clearcoatRoughness: 0.16,
+  });
+  const leafMesh = new THREE.Mesh(leafGeo, leafMat);
+  group.add(leafMesh);
+
+  // 3. Accent Detail: Curved midrib vein emerging seamlessly from the lower-left wall of the 'a'
+  const veinShape = new THREE.Shape();
+  veinShape.moveTo(-0.37, -0.32);
+  veinShape.quadraticCurveTo(-0.18, -0.02, 0.115, 0.205);
+  veinShape.quadraticCurveTo(0.155, 0.218, 0.145, 0.172);
+  veinShape.quadraticCurveTo(-0.115, -0.075, -0.295, -0.38);
+  veinShape.closePath();
+
+  const veinGeo = new THREE.ExtrudeGeometry(veinShape, {
+    depth: 0.28,
+    bevelEnabled: true,
+    bevelThickness: 0.018,
+    bevelSize: 0.012,
+    bevelSegments: 3,
+    curveSegments: 24,
+  });
+  veinGeo.translate(offsetX, 0, -0.14);
+
+  const veinMesh = new THREE.Mesh(veinGeo, navyMat);
+  group.add(veinMesh);
+
+  // 4. Brand Signature Accent: Polished glowing emerald sphere dot at the lower-right foot
+  const dotGeo = new THREE.SphereGeometry(0.225, 36, 28);
+  const dotMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#00C482'),
+    emissive: new THREE.Color('#008F5D'),
+    emissiveIntensity: 0.42,
+    metalness: 0.14,
+    roughness: 0.16,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.10,
+  });
+  const emeraldDot = new THREE.Mesh(dotGeo, dotMat);
+  emeraldDot.position.set(1.13 + offsetX, -0.52, 0.04);
+  group.add(emeraldDot);
+
+  group.rotation.set(0.06, -0.14, 0);
+  group.scale.setScalar(0.95);
+
+  disposables.push(aGeo, navyMat, leafGeo, leafMat, veinGeo, dotGeo, dotMat);
+
+  return { group, emeraldDot, leafMesh };
+}
+
 export function ProjectLogo3D({ variant, className = '' }: ProjectLogo3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -583,6 +703,8 @@ export function ProjectLogo3D({ variant, className = '' }: ProjectLogo3DProps) {
     let barrelTopHoop: THREE.Mesh | null = null;
     let barrelBotHoop: THREE.Mesh | null = null;
     let barrelAccent: THREE.Mesh | null = null;
+    let alergiaDot: THREE.Mesh | null = null;
+    let alergiaLeaf: THREE.Mesh | null = null;
     let subjectGroup: THREE.Group;
 
     if (variant === 'nuvio') {
@@ -593,12 +715,17 @@ export function ProjectLogo3D({ variant, className = '' }: ProjectLogo3DProps) {
       const built = buildInovamindBrain(disposables);
       subjectGroup = built.group;
       brainFlare = built.flare;
-    } else {
+    } else if (variant === 'petroleiro') {
       const built = buildPetroleiroEmblem(maxAniso, disposables);
       subjectGroup = built.group;
       barrelTopHoop = built.topHoop;
       barrelBotHoop = built.botHoop;
       barrelAccent = built.accentBar;
+    } else {
+      const built = buildAlergiaLogo(disposables);
+      subjectGroup = built.group;
+      alergiaDot = built.emeraldDot;
+      alergiaLeaf = built.leafMesh;
     }
     rootGroup.add(subjectGroup);
 
@@ -756,6 +883,11 @@ export function ProjectLogo3D({ variant, className = '' }: ProjectLogo3DProps) {
         barrelTopHoop.scale.setScalar(hoopScale);
         barrelBotHoop.scale.setScalar(hoopScale);
         barrelAccent.scale.setScalar(1 + hoverLift * 0.025);
+      }
+      if (alergiaDot && alergiaLeaf) {
+        alergiaDot.position.y = -0.52 + Math.sin(elapsed * 1.9) * 0.04 + hoverLift * 0.07;
+        alergiaDot.scale.setScalar(1 + hoverLift * 0.06);
+        alergiaLeaf.scale.z = 1 + hoverLift * 0.14;
       }
 
       renderer.render(scene, camera);

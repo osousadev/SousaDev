@@ -110,7 +110,9 @@ export function ProjectLightboxModal({
                       ? 'bg-[#08152C]'
                       : activeVisual.logoVariant === 'petroleiro'
                         ? 'bg-[#061810]'
-                        : 'bg-[#191D24]'
+                        : activeVisual.logoVariant === 'alergia'
+                          ? 'bg-[radial-gradient(circle_at_48%_48%,#2E4458_0%,#131F2C_72%,#0B131C_100%)]'
+                          : 'bg-[#191D24]'
                   }`}
                 >
                   <ProjectLogo3D variant={activeVisual.logoVariant ?? 'nuvio'} />
@@ -166,7 +168,9 @@ export function ProjectLightboxModal({
                             ? 'bg-[#08152C]'
                             : slot.logoVariant === 'petroleiro'
                               ? 'bg-[#061810]'
-                              : 'bg-[#191D24]'
+                              : slot.logoVariant === 'alergia'
+                                ? 'bg-[#131F2C]'
+                                : 'bg-[#191D24]'
                         } flex items-center justify-center text-[10px] font-semibold uppercase tracking-wider text-[#D4BFFF] px-1 text-center`}
                       >
                         3D Logo

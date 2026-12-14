@@ -32,7 +32,7 @@ export type MaybeLocalized = string | LocalizedText;
 
 export interface ProjectVisualSlot {
   type: 'logo3d' | 'architecture';
-  logoVariant?: 'nuvio' | 'inovamind' | 'petroleiro';
+  logoVariant?: 'nuvio' | 'inovamind' | 'petroleiro' | 'alergia';
   alt: string;
   title?: MaybeLocalized;
   subtitle?: MaybeLocalized;
@@ -570,6 +570,106 @@ export const PROJECTS_LIST: ProjectItem[] = [
             value: {
               pt: 'Histórico Imutável & Logs de Revisão',
               en: 'Immutable Budget Revisions & Logs',
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    number: '04',
+    category: { pt: 'Plataforma Web & IA', en: 'Web & AI Platform' },
+    name: 'alerg.ia',
+    summary: {
+      pt: 'Aplicação web responsiva (e PWA instalável no navegador) para segurança alimentar de pessoas com alergias e intolerâncias, com consulta de cardápios, alerta de contaminação cruzada conforme ANVISA RDC 727/2022, Cartão Garçom Digital, busca fuzzy por geolocalização, plano alerg.ia Pro via Mercado Pago (PIX e Cartão), painel Merchant/Admin com extração de alérgenos em PDF por IA, PostgreSQL (Cloud SQL + Drizzle ORM), Google OAuth e conformidade LGPD.',
+      en: 'Responsive web platform and installable browser PWA built for allergen food safety, menu lookup, and cross-contamination alerts aligned with ANVISA RDC 727/2022. Features personalized Digital Chef Card, typo-tolerant fuzzy geolocation search, alerg.ia Pro subscriptions via Mercado Pago (PIX & Card), Merchant/Admin portal with AI PDF menu allergen extraction, PostgreSQL (Cloud SQL + Drizzle ORM), Google OAuth, and full LGPD legal compliance.',
+    },
+    year: '2026',
+    deliverables: [
+      { pt: 'Plataforma Web & PWA', en: 'Web Platform & PWA' },
+      { pt: 'IA Extração PDF · ANVISA RDC 727', en: 'AI PDF Scan · ANVISA RDC 727' },
+      { pt: 'PostgreSQL · Mercado Pago & LGPD', en: 'PostgreSQL · Mercado Pago & LGPD' },
+    ],
+    visuals: [
+      {
+        type: 'logo3d',
+        logoVariant: 'alergia',
+        alt: 'Interactive 3D brand emblem for alerg.ia featuring the geometric a, leaf, and emerald dot',
+      },
+      {
+        type: 'architecture',
+        alt: 'alerg.ia core platform architecture, AI PDF extraction, and Pro checkout',
+        title: {
+          pt: 'ARQUITETURA & COMPLIANCE ANVISA',
+          en: 'ARCHITECTURE & ANVISA COMPLIANCE',
+        },
+        subtitle: {
+          pt: 'Plataforma Web + PWA, extração PDF por IA e Cloud SQL',
+          en: 'Web Platform + PWA, AI PDF scanning & Cloud SQL',
+        },
+        rows: [
+          {
+            label: { pt: 'Plataforma', en: 'Platform' },
+            value: {
+              pt: 'Aplicação Web Responsiva & PWA',
+              en: 'Responsive Web App & PWA',
+            },
+          },
+          {
+            label: { pt: 'IA & Norma', en: 'AI & Regulation' },
+            value: {
+              pt: 'Extração PDF por IA · ANVISA RDC 727/2022',
+              en: 'AI PDF Allergen Scan · ANVISA RDC 727/2022',
+            },
+          },
+          {
+            label: 'Backend & Auth',
+            value: 'PostgreSQL (Cloud SQL + Drizzle) · Google OAuth',
+          },
+          {
+            label: { pt: 'Assinatura Pro', en: 'Pro Checkout' },
+            value: 'Mercado Pago · PIX (QR/Copia e Cola) & Cartão',
+          },
+        ],
+      },
+      {
+        type: 'architecture',
+        alt: 'alerg.ia user features, Digital Chef Card, geolocation search, and Merchant panel',
+        title: {
+          pt: 'EXPERIÊNCIA, PRO & GESTÃO MERCHANT',
+          en: 'USER FLOWS, PRO & MERCHANT ADMIN',
+        },
+        subtitle: {
+          pt: 'Perfil clínico, busca fuzzy geo e painel de restaurantes',
+          en: 'Allergen profile, geo fuzzy search & restaurant portal',
+        },
+        rows: [
+          {
+            label: { pt: 'Perfil & Alerta', en: 'Profile & Alerts' },
+            value: {
+              pt: 'Seguro / Traços / Risco + Cartão Garçom Digital',
+              en: 'Safe / Traces / Risk + Digital Chef Card',
+            },
+          },
+          {
+            label: { pt: 'Busca & Geo', en: 'Search & Geo' },
+            value: {
+              pt: 'Busca Fuzzy Tolerante a Erros · Proximidade GPS',
+              en: 'Typo-Tolerant Fuzzy Search · GPS Proximity',
+            },
+          },
+          {
+            label: 'Merchant / Admin',
+            value: {
+              pt: 'Validação CNPJ · Alertas de Cardápio Atualizado',
+              en: 'CNPJ Verification · Live Menu Update Alerts',
+            },
+          },
+          {
+            label: { pt: 'Segurança Legal', en: 'Legal & LGPD' },
+            value: {
+              pt: 'Termos de Uso · Isenção Médica ANVISA · LGPD',
+              en: 'Terms of Use · ANVISA Medical Disclaimer · LGPD',
             },
           },
         ],

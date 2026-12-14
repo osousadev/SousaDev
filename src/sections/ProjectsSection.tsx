@@ -50,7 +50,9 @@ function ProjectVisualTile({
         ? 'bg-[#08152C]'
         : slot.logoVariant === 'petroleiro'
           ? 'bg-[#061810]'
-          : 'bg-[#191D24]';
+          : slot.logoVariant === 'alergia'
+            ? 'bg-[radial-gradient(circle_at_48%_48%,#2E4458_0%,#131F2C_72%,#0B131C_100%)]'
+            : 'bg-[#191D24]';
     return (
       <div
         className={`w-full h-full ${bgClass} border border-[#EFEAFD]/15 relative flex items-center justify-center overflow-hidden ${className ?? ''}`}
@@ -120,9 +122,9 @@ function StickyProjectCard({
       <motion.article
         style={{
           scale,
-          top: `calc(var(--sticky-base) + ${index * 24}px)`,
+          top: `calc(var(--sticky-base) + ${index * 20}px)`,
         }}
-        className="relative md:sticky md:[--sticky-base:6.5rem] w-full max-w-6xl mx-auto rounded-[28px] sm:rounded-[44px] md:rounded-[56px] border-2 border-[#EFEAFD] bg-[#0A0614] p-5 sm:p-6 md:p-8 origin-top"
+        className="relative md:sticky md:[--sticky-base:5.5rem] w-full max-w-6xl mx-auto rounded-[28px] sm:rounded-[44px] md:rounded-[56px] border-2 border-[#EFEAFD] bg-[#0A0614] p-5 sm:p-6 md:p-8 origin-top"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 sm:pb-5">
           <div className="flex items-start sm:items-center gap-3.5 sm:gap-6 min-w-0">
@@ -166,11 +168,11 @@ function StickyProjectCard({
           </div>
         </div>
 
-        <div className="pb-5 sm:pb-6 border-b border-[#EFEAFD]/12 mb-5 sm:mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <p className="text-sm sm:text-base font-light text-[#EFEAFD]/80 leading-relaxed max-w-3xl">
+        <div className="pb-5 sm:pb-6 border-b border-[#EFEAFD]/12 mb-5 sm:mb-6 flex flex-col items-center text-center gap-3">
+          <p className="text-sm sm:text-base font-light text-[#EFEAFD]/85 leading-relaxed max-w-4xl mx-auto text-pretty">
             {project.summary[locale]}
           </p>
-          <p className="text-xs uppercase tracking-wider text-[#D4BFFF]/85 shrink-0">
+          <p className="text-[11px] sm:text-xs uppercase tracking-wider text-[#D4BFFF]/90 leading-relaxed max-w-4xl mx-auto text-balance">
             {project.deliverables.map((d) => d[locale]).join(' · ')}
           </p>
         </div>

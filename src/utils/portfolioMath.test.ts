@@ -111,3 +111,26 @@ test('Project 03 covers Java 11 to 21 + Spring upgrade, tax reform, documented Q
   assert.equal(petroleumProject.visuals[0]?.logoVariant, 'petroleiro');
   assert.equal(petroleumProject.visuals.length, 3);
 });
+
+test('Project 04 (alerg.ia) covers web/PWA, ANVISA RDC 727/2022, Mercado Pago, Cloud SQL/Drizzle, AI PDF scan, and 3D brand emblem', () => {
+  assert.equal(PROJECTS_LIST.length, 4);
+  const alergiaProject = PROJECTS_LIST.find((p) => p.number === '04');
+  assert.ok(alergiaProject);
+  assert.equal(alergiaProject.name, 'alerg.ia');
+  assert.match(alergiaProject.summary.pt, /Aplicação web responsiva/i);
+  assert.doesNotMatch(alergiaProject.summary.pt, /Capacitor|Android|iOS/);
+  assert.match(alergiaProject.summary.pt, /ANVISA RDC 727\/2022/);
+  assert.match(alergiaProject.summary.pt, /Mercado Pago/);
+  assert.match(alergiaProject.summary.pt, /Cloud SQL \+ Drizzle ORM/);
+  assert.match(alergiaProject.summary.pt, /extração de alérgenos em PDF por IA/i);
+  assert.match(alergiaProject.summary.en, /Responsive web platform/i);
+  assert.doesNotMatch(alergiaProject.summary.en, /Capacitor|Android|iOS/);
+  assert.match(alergiaProject.summary.en, /ANVISA RDC 727\/2022/);
+  assert.match(alergiaProject.summary.en, /Mercado Pago/);
+  assert.match(alergiaProject.summary.en, /Cloud SQL \+ Drizzle ORM/);
+  assert.match(alergiaProject.summary.en, /AI PDF menu allergen extraction/i);
+  assert.equal(alergiaProject.visuals[0]?.type, 'logo3d');
+  assert.equal(alergiaProject.visuals[0]?.logoVariant, 'alergia');
+  assert.equal(alergiaProject.visuals.length, 3);
+});
+
